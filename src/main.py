@@ -32,3 +32,7 @@ async def repositories_page():
 @app.get("/analytics")
 async def analytics_page():
     return FileResponse("static/analytics.html")
+
+@app.get("/ai-insights")
+async def ai_insights_page():
+    return FileResponse("static/ai-insights.html")

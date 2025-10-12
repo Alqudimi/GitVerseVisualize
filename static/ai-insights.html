@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Insights - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 min-h-screen text-white">
+    <nav class="bg-gray-900 bg-opacity-50 backdrop-blur-md border-b border-gray-700">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fab fa-github text-3xl"></i>
+                    <h1 class="text-2xl font-bold">GitHub Analyzer</h1>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="/" class="hover:text-purple-400 transition">Home</a>
+                    <a href="/profile" class="hover:text-purple-400 transition">Profile</a>
+                    <a href="/repositories" class="hover:text-purple-400 transition">Repositories</a>
+                    <a href="/analytics" class="hover:text-purple-400 transition">Analytics</a>
+                    <a href="/ai-insights" class="text-purple-400 font-bold">AI Insights</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <div id="loading" class="text-center py-20">
+            <i class="fas fa-spinner fa-spin text-6xl text-purple-400 mb-4"></i>
+            <p class="text-xl">Analyzing with AI...</p>
+        </div>
+
+        <div id="content" class="hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold mb-2 flex items-center">
+                    <i class="fas fa-brain text-purple-400 mr-3"></i>
+                    AI-Powered Developer Insights
+                </h2>
+                <p class="text-gray-300" id="username-display"></p>
+            </div>
+
+            <!-- Profile Summary Section -->
+            <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 mb-6 border border-gray-700 hover:border-purple-500 transition">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-user-circle text-purple-400 mr-3"></i>
+                    AI Profile Summary
+                </h3>
+                <div id="profile-summary">
+                    <div class="mb-4">
+                        <h4 class="text-lg font-semibold text-purple-300 mb-2">Professional Summary</h4>
+                        <p class="text-gray-300" id="ai-summary"></p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-4 mt-4">
+                        <div>
+                            <h4 class="text-lg font-semibold text-purple-300 mb-2">Key Strengths</h4>
+                            <ul class="space-y-1" id="strengths-list"></ul>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-purple-300 mb-2">Expertise Areas</h4>
+                            <ul class="space-y-1" id="expertise-list"></ul>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-purple-300 mb-2">Growth Focus</h4>
+                            <p class="text-gray-300" id="recommended-focus"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills Analysis Section -->
+            <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 mb-6 border border-gray-700 hover:border-purple-500 transition">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-code text-purple-400 mr-3"></i>
+                    Skills Analysis
+                    <span id="skill-level-badge" class="ml-4 px-3 py-1 rounded-full text-sm"></span>
+                </h3>
+                <div id="skills-content">
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold text-purple-300 mb-3">Primary Skills</h4>
+                        <div id="primary-skills" class="grid md:grid-cols-2 gap-4"></div>
+                    </div>
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold text-purple-300 mb-3">Secondary Skills</h4>
+                        <div id="secondary-skills" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-semibold text-purple-300 mb-3">Growth Areas</h4>
+                        <ul id="growth-areas" class="space-y-2"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Section -->
+            <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 mb-6 border border-gray-700 hover:border-purple-500 transition">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-lightbulb text-purple-400 mr-3"></i>
+                    Personalized Recommendations
+                </h3>
+                <div id="recommendations-content">
+                    <p class="text-gray-300 mb-4" id="recommendations-reasoning"></p>
+                    <div id="recommendations-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Code Quality Section -->
+            <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 mb-6 border border-gray-700 hover:border-purple-500 transition">
+                <h3 class="text-2xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-chart-line text-purple-400 mr-3"></i>
+                    Code Quality Insights
+                </h3>
+                <div id="code-quality-content">
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-lg font-semibold text-purple-300">Overall Quality Score</h4>
+                            <span id="quality-score" class="text-4xl font-bold"></span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-4">
+                            <div id="quality-bar" class="h-4 rounded-full transition-all duration-500"></div>
+                        </div>
+                        <p class="text-gray-300 mt-3" id="quality-summary"></p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-lg font-semibold text-green-400 mb-3">
+                                <i class="fas fa-check-circle mr-2"></i>Strengths
+                            </h4>
+                            <ul id="code-strengths" class="space-y-2"></ul>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-yellow-400 mb-3">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>Improvement Areas
+                            </h4>
+                            <ul id="code-improvements" class="space-y-2"></ul>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <h4 class="text-lg font-semibold text-blue-400 mb-3">
+                            <i class="fas fa-star mr-2"></i>Best Practices Recommendations
+                        </h4>
+                        <ul id="best-practices" class="space-y-2"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="error" class="hidden text-center py-20">
+            <i class="fas fa-exclamation-circle text-6xl text-red-400 mb-4"></i>
+            <p class="text-xl" id="error-message"></p>
+        </div>
+    </div>
+
+    <script src="/static/js/ai-insights.js"></script>
+</body>
+</html>
