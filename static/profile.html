@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Analysis - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
+    <nav class="bg-gray-800 bg-opacity-50 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fab fa-github text-3xl"></i>
+                    <span class="text-2xl font-bold">GitHub Analyzer</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="/" class="hover:text-purple-400 transition">Home</a>
+                    <a href="/profile" class="text-purple-400">Profile</a>
+                    <a href="/repositories" class="hover:text-purple-400 transition">Repositories</a>
+                    <a href="/analytics" class="hover:text-purple-400 transition">Analytics</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-8">
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500"></div>
+            <p class="mt-4 text-gray-300">Loading profile...</p>
+        </div>
+
+        <div id="profile-content" class="hidden">
+            <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-2xl p-8 mb-8">
+                <div class="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8">
+                    <img id="avatar" src="" alt="Avatar" class="w-32 h-32 rounded-full border-4 border-purple-500">
+                    <div class="flex-1 text-center md:text-left">
+                        <h1 id="name" class="text-4xl font-bold mb-2"></h1>
+                        <p id="username" class="text-xl text-purple-400 mb-4"></p>
+                        <p id="bio" class="text-gray-300 mb-4"></p>
+                        <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-map-marker-alt text-gray-400"></i>
+                                <span id="location"></span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-building text-gray-400"></i>
+                                <span id="company"></span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-link text-gray-400"></i>
+                                <a id="blog" href="" target="_blank" class="text-purple-400 hover:underline"></a>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fab fa-twitter text-gray-400"></i>
+                                <span id="twitter"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <a id="github-link" href="" target="_blank" class="inline-block px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition">
+                            View on GitHub <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-gray-400">Repositories</h3>
+                        <i class="fas fa-code-branch text-purple-400 text-2xl"></i>
+                    </div>
+                    <p id="repos-stat" class="text-3xl font-bold">0</p>
+                </div>
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-gray-400">Total Stars</h3>
+                        <i class="fas fa-star text-yellow-400 text-2xl"></i>
+                    </div>
+                    <p id="stars-stat" class="text-3xl font-bold">0</p>
+                </div>
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-gray-400">Followers</h3>
+                        <i class="fas fa-users text-blue-400 text-2xl"></i>
+                    </div>
+                    <p id="followers-stat" class="text-3xl font-bold">0</p>
+                </div>
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-gray-400">Following</h3>
+                        <i class="fas fa-user-friends text-green-400 text-2xl"></i>
+                    </div>
+                    <p id="following-stat" class="text-3xl font-bold">0</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6">
+                    <h2 class="text-2xl font-bold mb-4">Language Distribution</h2>
+                    <canvas id="languageChart"></canvas>
+                </div>
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6">
+                    <h2 class="text-2xl font-bold mb-4">Account Statistics</h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Total Forks</span>
+                            <span id="forks-stat" class="text-xl font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Total Watchers</span>
+                            <span id="watchers-stat" class="text-xl font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Public Gists</span>
+                            <span id="gists-stat" class="text-xl font-bold">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Account Age</span>
+                            <span id="age-stat" class="text-xl font-bold">0 days</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400">Member Since</span>
+                            <span id="created-stat" class="text-xl font-bold">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6">
+                <h2 class="text-2xl font-bold mb-4">Recent Activity</h2>
+                <div id="activity-list" class="space-y-3 max-h-96 overflow-y-auto">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/profile.js"></script>
+</body>
+</html>

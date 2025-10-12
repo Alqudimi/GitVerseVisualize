@@ -1,0 +1,34 @@
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from src.routes import api
+import os
+
+app = FastAPI(
+    title="GitHub Profile Analyzer",
+    description="Comprehensive GitHub profile analysis with beautiful visualizations",
+    version="1.0.0"
+)
+
+# Include API routes
+app.include_router(api.router)
+
+# Mount static files
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+# Serve frontend pages
+@app.get("/")
+async def home():
+    return FileResponse("static/index.html")
+
+@app.get("/profile")
+async def profile_page():
+    return FileResponse("static/profile.html")
+
+@app.get("/repositories")
+async def repositories_page():
+    return FileResponse("static/repositories.html")
+
+@app.get("/analytics")
+async def analytics_page():
+    return FileResponse("static/analytics.html")

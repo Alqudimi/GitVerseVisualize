@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Profile Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
+    <nav class="bg-gray-800 bg-opacity-50 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fab fa-github text-3xl"></i>
+                    <span class="text-2xl font-bold">GitHub Analyzer</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="/" class="hover:text-purple-400 transition">Home</a>
+                    <a href="/profile" class="hover:text-purple-400 transition">Profile</a>
+                    <a href="/repositories" class="hover:text-purple-400 transition">Repositories</a>
+                    <a href="/analytics" class="hover:text-purple-400 transition">Analytics</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-12">
+        <div class="text-center mb-12">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
+                GitHub Profile Analyzer
+            </h1>
+            <p class="text-xl text-gray-300">
+                Discover comprehensive insights, analytics, and visualizations for any GitHub account
+            </p>
+        </div>
+
+        <div class="max-w-2xl mx-auto mb-12">
+            <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-2xl p-8 shadow-2xl">
+                <div class="flex flex-col space-y-4">
+                    <label for="username" class="text-lg font-semibold text-gray-300">
+                        Enter GitHub Username
+                    </label>
+                    <div class="flex space-x-4">
+                        <input 
+                            type="text" 
+                            id="username" 
+                            placeholder="e.g., Alqudimi" 
+                            class="flex-1 px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500 text-white"
+                        >
+                        <button 
+                            onclick="analyzeProfile()" 
+                            class="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition transform hover:scale-105"
+                        >
+                            Analyze <i class="fas fa-search ml-2"></i>
+                        </button>
+                    </div>
+                    <div id="error-message" class="text-red-400 text-sm hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500"></div>
+            <p class="mt-4 text-gray-300">Analyzing profile...</p>
+        </div>
+
+        <div id="quick-preview" class="hidden">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 text-center transform hover:scale-105 transition">
+                    <i class="fas fa-code-branch text-4xl text-purple-400 mb-3"></i>
+                    <h3 class="text-3xl font-bold" id="repos-count">0</h3>
+                    <p class="text-gray-400">Repositories</p>
+                </div>
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 text-center transform hover:scale-105 transition">
+                    <i class="fas fa-star text-4xl text-yellow-400 mb-3"></i>
+                    <h3 class="text-3xl font-bold" id="stars-count">0</h3>
+                    <p class="text-gray-400">Total Stars</p>
+                </div>
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 text-center transform hover:scale-105 transition">
+                    <i class="fas fa-users text-4xl text-blue-400 mb-3"></i>
+                    <h3 class="text-3xl font-bold" id="followers-count">0</h3>
+                    <p class="text-gray-400">Followers</p>
+                </div>
+                <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 text-center transform hover:scale-105 transition">
+                    <i class="fas fa-user-friends text-4xl text-green-400 mb-3"></i>
+                    <h3 class="text-3xl font-bold" id="following-count">0</h3>
+                    <p class="text-gray-400">Following</p>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <a href="#" onclick="viewFullAnalysis()" class="inline-block px-8 py-3 bg-gradient-to-r from-green-600 to-blue-600 rounded-lg font-semibold hover:from-green-700 hover:to-blue-700 transition transform hover:scale-105">
+                    View Full Analysis <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-16 grid md:grid-cols-3 gap-8">
+            <div class="bg-gray-800 bg-opacity-30 backdrop-blur-sm rounded-xl p-6">
+                <div class="text-purple-400 text-4xl mb-4">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Comprehensive Analytics</h3>
+                <p class="text-gray-400">Get detailed insights into repository statistics, contribution patterns, and coding activity.</p>
+            </div>
+            <div class="bg-gray-800 bg-opacity-30 backdrop-blur-sm rounded-xl p-6">
+                <div class="text-pink-400 text-4xl mb-4">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Visual Reports</h3>
+                <p class="text-gray-400">Beautiful charts and graphs showing language distribution, activity trends, and more.</p>
+            </div>
+            <div class="bg-gray-800 bg-opacity-30 backdrop-blur-sm rounded-xl p-6">
+                <div class="text-blue-400 text-4xl mb-4">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Repository Insights</h3>
+                <p class="text-gray-400">Deep dive into each repository with commit history, language analysis, and popularity metrics.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

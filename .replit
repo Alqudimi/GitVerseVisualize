@@ -1,30 +1,10 @@
-modules = ["nodejs-20", "web"]
-run = "npm run dev"
-hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
+modules = ["python-3.11"]
+[agent]
+expertMode = true
 
 [nix]
 channel = "stable-25_05"
-
-[deployment]
-deploymentTarget = "autoscale"
-build = ["npm", "run", "build"]
-run = ["npm", "run", "start"]
-
-[[ports]]
-localPort = 5000
-externalPort = 80
-
-[[ports]]
-localPort = 36019
-externalPort = 3000
-
-[[ports]]
-localPort = 38547
-externalPort = 3001
-
-[[ports]]
-localPort = 44275
-externalPort = 3002
+packages = ["libxcrypt"]
 
 [workflows]
 runButton = "Project"
@@ -36,17 +16,28 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Start Game"
+args = "Server"
 
 [[workflows.workflow]]
-name = "Start Game"
+name = "Server"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
+args = "uvicorn src.main:app --host 0.0.0.0 --port 5000"
 waitForPort = 5000
 
-[agent]
-expertMode = true
-integrations = ["github:1.0.0"]
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 45305
+externalPort = 3000
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "5000"]
