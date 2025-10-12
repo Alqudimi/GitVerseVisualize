@@ -79,6 +79,25 @@ class LearningPath(BaseModel):
     milestones: List[str]
 
 
+class PullRequestInsights(BaseModel):
+    collaboration_quality: str
+    review_engagement: str
+    pr_best_practices: List[str]
+    improvement_areas: List[str]
+    collaboration_style: str
+    strengths: List[str]
+
+
+class OrganizationInsights(BaseModel):
+    team_overview: str
+    team_strengths: List[str]
+    collaboration_culture: str
+    diversity_analysis: str
+    technology_focus: List[str]
+    growth_opportunities: List[str]
+    recommended_practices: List[str]
+
+
 class GeminiService:
     """Service for AI-powered analysis using Gemini"""
     
@@ -538,4 +557,130 @@ class GeminiService:
                 key_skills_to_develop=[],
                 recommended_resources=[],
                 milestones=[]
+            )
+    
+    @staticmethod
+    async def analyze_pull_request_patterns(pr_data: Dict[str, Any], pr_list: List[Dict]) -> PullRequestInsights:
+        """Analyze pull request patterns and collaboration quality"""
+        try:
+            context = f"""
+            Analyze this developer's pull request activity and collaboration patterns:
+            
+            PR Statistics:
+            - Total PRs: {pr_data.get('total_prs', 0)}
+            - Merged: {pr_data.get('merged_prs', 0)} ({pr_data.get('merge_rate_percentage', 0)}%)
+            - Open: {pr_data.get('open_prs', 0)}
+            - Closed: {pr_data.get('closed_prs', 0)}
+            - Total Reviews: {pr_data.get('total_reviews', 0)}
+            - Avg Merge Time: {pr_data.get('avg_merge_time_hours', 0)} hours
+            - Collaboration Score: {pr_data.get('collaboration_score', 0)}/100
+            - Repositories with PRs: {pr_data.get('repos_with_prs', 0)}
+            
+            Recent PR Sample:
+            {json.dumps(pr_list[:5], indent=2)}
+            """
+            
+            system_prompt = """You are an expert in code collaboration and pull request analysis.
+            Analyze the developer's PR activity and provide:
+            1. Collaboration Quality: 2-3 sentence assessment of their collaboration quality
+            2. Review Engagement: 2-3 sentence analysis of their code review involvement
+            3. PR Best Practices: List of 3-5 best practices they follow
+            4. Improvement Areas: List of 3-5 areas they could improve
+            5. Collaboration Style: 1-2 sentence description of their collaboration approach
+            6. Strengths: List of 3-5 key strengths in their PR workflow
+            
+            Respond in JSON format matching the PullRequestInsights schema."""
+            
+            response = await run_in_threadpool(
+                client.models.generate_content,
+                model="gemini-2.5-flash",
+                contents=[types.Content(role="user", parts=[types.Part(text=context)])],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                    response_schema=PullRequestInsights,
+                ),
+            )
+            
+            if response.text:
+                data = json.loads(response.text)
+                return PullRequestInsights(**data)
+            else:
+                raise ValueError("Empty response from Gemini")
+                
+        except Exception as e:
+            logging.error(f"Failed to analyze pull requests: {e}")
+            return PullRequestInsights(
+                collaboration_quality="Unable to analyze at this time.",
+                review_engagement="Data unavailable",
+                pr_best_practices=[],
+                improvement_areas=[],
+                collaboration_style="Unknown",
+                strengths=[]
+            )
+    
+    @staticmethod
+    async def analyze_organization_team(org_data: Dict[str, Any], stats: Dict[str, Any], languages: Dict, members: List[Dict]) -> OrganizationInsights:
+        """Analyze organization/team dynamics and culture"""
+        try:
+            context = f"""
+            Analyze this GitHub organization's team dynamics and culture:
+            
+            Organization: {org_data.get('name', 'Unknown')}
+            Description: {org_data.get('description', 'N/A')}
+            
+            Statistics:
+            - Members: {stats.get('total_members', 0)}
+            - Repositories: {stats.get('total_repos', 0)}
+            - Total Stars: {stats.get('total_stars', 0)}
+            - Average Stars per Repo: {stats.get('avg_stars_per_repo', 0)}
+            - Unique Locations: {stats.get('unique_locations', 0)}
+            - Unique Companies: {stats.get('unique_companies', 0)}
+            
+            Top Languages:
+            {json.dumps(dict(sorted(languages.items(), key=lambda x: x[1], reverse=True)[:5]), indent=2)}
+            
+            Team Members (sample):
+            {json.dumps([{'login': m.get('login'), 'name': m.get('name'), 'bio': m.get('bio')[:100] if m.get('bio') else None} for m in members[:5]], indent=2)}
+            """
+            
+            system_prompt = """You are an expert in organizational analysis and team dynamics.
+            Analyze the organization and provide:
+            1. Team Overview: 3-4 sentence comprehensive overview of the team and its work
+            2. Team Strengths: List of 4-6 key organizational strengths
+            3. Collaboration Culture: 2-3 sentence assessment of the team's collaboration culture
+            4. Diversity Analysis: 2-3 sentence analysis of team diversity (geographic, skill, etc.)
+            5. Technology Focus: List of 3-5 main technology areas the team focuses on
+            6. Growth Opportunities: List of 3-5 opportunities for organizational growth
+            7. Recommended Practices: List of 3-5 best practices for team improvement
+            
+            Respond in JSON format matching the OrganizationInsights schema."""
+            
+            response = await run_in_threadpool(
+                client.models.generate_content,
+                model="gemini-2.5-flash",
+                contents=[types.Content(role="user", parts=[types.Part(text=context)])],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                    response_schema=OrganizationInsights,
+                ),
+            )
+            
+            if response.text:
+                data = json.loads(response.text)
+                return OrganizationInsights(**data)
+            else:
+                raise ValueError("Empty response from Gemini")
+                
+        except Exception as e:
+            logging.error(f"Failed to analyze organization: {e}")
+            return OrganizationInsights(
+                team_overview="Unable to analyze organization at this time.",
+                team_strengths=[],
+                collaboration_culture="Data unavailable",
+                diversity_analysis="Unknown",
+                technology_focus=[],
+                growth_opportunities=[],
+                recommended_practices=[]
             )

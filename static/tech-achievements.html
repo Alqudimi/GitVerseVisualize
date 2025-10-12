@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Trends & Achievements - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
+    <nav class="bg-black bg-opacity-50 backdrop-blur-md border-b border-purple-500 border-opacity-30">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    <i class="fab fa-github mr-2"></i>GitHub Analyzer
+                </a>
+                <div class="flex items-center space-x-6 text-sm">
+                    <a href="/tech-achievements" class="text-purple-400"><i class="fas fa-trophy mr-1"></i> Tech & Achievements</a>
+                    <a href="/" class="hover:text-purple-400"><i class="fas fa-home mr-1"></i> Home</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <i class="fas fa-trophy mr-2"></i>Technology Trends & Achievements
+        </h1>
+        <p class="text-gray-400 mb-8" id="username-display">Loading...</p>
+
+        <div id="loading" class="text-center py-20">
+            <i class="fas fa-spinner fa-spin text-6xl text-purple-400 mb-4"></i>
+            <p class="text-xl text-gray-400">Loading data...</p>
+        </div>
+
+        <div id="content" class="hidden">
+            <!-- Achievements Section -->
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-3xl font-bold mb-6"><i class="fas fa-medal mr-2 text-yellow-400"></i>Achievements</h2>
+                <div class="mb-6">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-2xl">Level: <span id="level" class="font-bold text-purple-400"></span></span>
+                        <span class="text-xl text-gray-400">(<span id="achievement-count">0</span> achievements unlocked)</span>
+                    </div>
+                </div>
+                <div id="achievements-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Technology Trends Section -->
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-3xl font-bold mb-6"><i class="fas fa-chart-line mr-2 text-blue-400"></i>Technology Trends</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-gray-800 bg-opacity-50 rounded-lg p-4">
+                        <p class="text-gray-400">Total Technologies</p>
+                        <p class="text-3xl font-bold" id="total-tech">0</p>
+                    </div>
+                    <div class="bg-gray-800 bg-opacity-50 rounded-lg p-4">
+                        <p class="text-gray-400">Most Used</p>
+                        <p class="text-3xl font-bold" id="most-used">-</p>
+                    </div>
+                    <div class="bg-gray-800 bg-opacity-50 rounded-lg p-4">
+                        <p class="text-gray-400">Tech Diversity</p>
+                        <p class="text-3xl font-bold" id="diversity">-</p>
+                    </div>
+                </div>
+                <div id="tech-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const username = localStorage.getItem('currentUser');
+        if (!username) window.location.href = '/';
+        
+        document.getElementById('username-display').textContent = `Analyzing ${username}'s journey`;
+
+        async function loadData() {
+            try {
+                const [trendsRes, achievementsRes] = await Promise.all([
+                    fetch(`/api/tech-trends/${username}`),
+                    fetch(`/api/achievements/${username}`)
+                ]);
+                
+                const trends = await trendsRes.json();
+                const achievements = await achievementsRes.json();
+                
+                if (trends.success && achievements.success) {
+                    displayData(trends.data, achievements.data);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to load data');
+            }
+        }
+
+        function displayData(trends, achievements) {
+            document.getElementById('level').textContent = achievements.level;
+            document.getElementById('achievement-count').textContent = achievements.achievement_count;
+            
+            const grid = document.getElementById('achievements-grid');
+            achievements.achievements.forEach(ach => {
+                const card = document.createElement('div');
+                card.className = 'bg-gray-800 bg-opacity-50 rounded-lg p-4 border border-gray-700';
+                card.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <i class="fas ${ach.icon} text-3xl text-${ach.color}-400"></i>
+                        <div>
+                            <h3 class="font-bold text-lg">${ach.name}</h3>
+                            <p class="text-sm text-gray-400">${ach.description}</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            document.getElementById('total-tech').textContent = trends.total_technologies;
+            document.getElementById('most-used').textContent = trends.most_used || '-';
+            document.getElementById('diversity').textContent = trends.total_technologies > 5 ? 'High' : 'Moderate';
+            
+            const techList = document.getElementById('tech-list');
+            Object.entries(trends.technology_trends).forEach(([tech, data]) => {
+                const card = document.createElement('div');
+                card.className = 'bg-gray-800 bg-opacity-50 rounded-lg p-4 border border-gray-700';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg">${tech}</h3>
+                        <span class="text-purple-400 font-semibold">${data.count} repos</span>
+                    </div>
+                    <p class="text-sm text-gray-400">Used: ${data.first_used} - ${data.last_used}</p>
+                `;
+                techList.appendChild(card);
+            });
+            
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('content').classList.remove('hidden');
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

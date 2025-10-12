@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PR Analytics - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-50 backdrop-blur-md border-b border-purple-500 border-opacity-30">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                        <i class="fab fa-github mr-2"></i>GitHub Analyzer
+                    </a>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="/profile" class="hover:text-purple-400 transition"><i class="fas fa-user mr-1"></i> Profile</a>
+                    <a href="/repositories" class="hover:text-purple-400 transition"><i class="fas fa-folder mr-1"></i> Repositories</a>
+                    <a href="/analytics" class="hover:text-purple-400 transition"><i class="fas fa-chart-line mr-1"></i> Analytics</a>
+                    <a href="/ai-insights" class="hover:text-purple-400 transition"><i class="fas fa-brain mr-1"></i> AI Insights</a>
+                    <a href="/pr-analytics" class="text-purple-400"><i class="fas fa-code-pull-request mr-1"></i> PR Analytics</a>
+                    <a href="/compare" class="hover:text-purple-400 transition"><i class="fas fa-balance-scale mr-1"></i> Compare</a>
+                    <a href="/discover" class="hover:text-purple-400 transition"><i class="fas fa-compass mr-1"></i> Discover</a>
+                    <a href="/network" class="hover:text-purple-400 transition"><i class="fas fa-project-diagram mr-1"></i> Network</a>
+                    <a href="/heatmap" class="hover:text-purple-400 transition"><i class="fas fa-calendar mr-1"></i> Heatmap</a>
+                    <a href="/learning-path" class="hover:text-purple-400 transition"><i class="fas fa-route mr-1"></i> Learning</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                <i class="fas fa-code-pull-request mr-2"></i>Pull Request Analytics
+            </h1>
+            <p class="text-gray-400" id="username-display">Analyzing PR patterns and collaboration quality</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="text-center py-20">
+            <i class="fas fa-spinner fa-spin text-6xl text-purple-400 mb-4"></i>
+            <p class="text-xl text-gray-400">Analyzing pull request activity...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error" class="hidden">
+            <div class="glass-card p-8 text-center">
+                <i class="fas fa-exclamation-triangle text-6xl text-yellow-400 mb-4"></i>
+                <h3 class="text-2xl font-bold mb-2">Unable to Load PR Analytics</h3>
+                <p class="text-gray-400 mb-4" id="error-message">Please try again later.</p>
+                <a href="/" class="btn-primary inline-block">Go Home</a>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div id="content" class="hidden">
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Total PRs</p>
+                            <p class="text-3xl font-bold" id="total-prs">0</p>
+                        </div>
+                        <i class="fas fa-code-pull-request text-4xl text-purple-400"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Merge Rate</p>
+                            <p class="text-3xl font-bold" id="merge-rate">0%</p>
+                        </div>
+                        <i class="fas fa-code-merge text-4xl text-green-400"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Total Reviews</p>
+                            <p class="text-3xl font-bold" id="total-reviews">0</p>
+                        </div>
+                        <i class="fas fa-eye text-4xl text-blue-400"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Collaboration Score</p>
+                            <p class="text-3xl font-bold" id="collab-score">0</p>
+                        </div>
+                        <i class="fas fa-users text-4xl text-pink-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4"><i class="fas fa-clock mr-2 text-purple-400"></i>Avg Merge Time</h3>
+                    <p class="text-3xl font-bold" id="avg-merge-time">0h</p>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4"><i class="fas fa-folder-open mr-2 text-blue-400"></i>Repos with PRs</h3>
+                    <p class="text-3xl font-bold" id="repos-with-prs">0</p>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4"><i class="fas fa-chart-bar mr-2 text-green-400"></i>PR Status</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Merged:</span>
+                            <span class="font-semibold text-green-400" id="merged-count">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Open:</span>
+                            <span class="font-semibold text-blue-400" id="open-count">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Closed:</span>
+                            <span class="font-semibold text-red-400" id="closed-count">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights Section -->
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-2xl font-bold mb-6"><i class="fas fa-brain mr-2 text-purple-400"></i>AI-Powered Insights</h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-purple-300"><i class="fas fa-handshake mr-2"></i>Collaboration Quality</h3>
+                        <p class="text-gray-300" id="collaboration-quality">Analyzing...</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-blue-300"><i class="fas fa-comments mr-2"></i>Review Engagement</h3>
+                        <p class="text-gray-300" id="review-engagement">Analyzing...</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-green-300"><i class="fas fa-user-tie mr-2"></i>Collaboration Style</h3>
+                        <p class="text-gray-300" id="collaboration-style">Analyzing...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best Practices & Strengths -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4"><i class="fas fa-star mr-2 text-yellow-400"></i>Strengths</h3>
+                    <ul id="strengths-list" class="space-y-2"></ul>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4"><i class="fas fa-check-circle mr-2 text-green-400"></i>Best Practices</h3>
+                    <ul id="best-practices-list" class="space-y-2"></ul>
+                </div>
+            </div>
+
+            <!-- Improvement Areas -->
+            <div class="glass-card p-6 mb-8">
+                <h3 class="text-xl font-semibold mb-4"><i class="fas fa-arrow-up mr-2 text-purple-400"></i>Areas for Improvement</h3>
+                <ul id="improvement-list" class="space-y-2"></ul>
+            </div>
+
+            <!-- Recent PRs -->
+            <div class="glass-card p-8">
+                <h2 class="text-2xl font-bold mb-6"><i class="fas fa-history mr-2 text-blue-400"></i>Recent Pull Requests</h2>
+                <div id="recent-prs-list" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/pr-analytics.js"></script>
+</body>
+</html>

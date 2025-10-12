@@ -60,3 +60,15 @@ async def heatmap_page():
 @app.get("/learning-path")
 async def learning_path_page():
     return FileResponse("static/learning-path.html")
+
+@app.get("/pr-analytics")
+async def pr_analytics_page():
+    return FileResponse("static/pr-analytics.html")
+
+@app.get("/org-analytics")
+async def org_analytics_page():
+    return FileResponse("static/org-analytics.html")
+
+@app.get("/tech-achievements")
+async def tech_achievements_page():
+    return FileResponse("static/tech-achievements.html")

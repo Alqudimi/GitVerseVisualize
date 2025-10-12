@@ -612,3 +612,284 @@ class GitHubService:
                 'days': days
             }
         }
+    
+    async def analyze_pull_requests(self, username: str) -> Dict[str, Any]:
+        """Analyze pull request patterns and activity"""
+        import asyncio
+        
+        repos = await self.get_user_repositories(username)
+        all_prs = []
+        pr_stats = {
+            'total_prs': 0,
+            'merged_prs': 0,
+            'open_prs': 0,
+            'closed_prs': 0,
+            'total_reviews': 0,
+            'repos_with_prs': 0
+        }
+        
+        # Analyze top 15 repositories
+        for repo in repos[:15]:
+            try:
+                async with httpx.AsyncClient() as client:
+                    # Get PRs created by user
+                    created_response = await client.get(
+                        f"{self.base_url}/search/issues",
+                        headers=self.headers,
+                        params={
+                            'q': f'type:pr author:{username} repo:{repo["owner"]["login"]}/{repo["name"]}',
+                            'per_page': 100
+                        }
+                    )
+                    
+                    if created_response.status_code == 200:
+                        created_data = created_response.json()
+                        created_prs = created_data.get('items', [])
+                        
+                        if created_prs:
+                            pr_stats['repos_with_prs'] += 1
+                            
+                        for pr in created_prs:
+                            # Check if PR is merged by fetching detailed PR info
+                            is_merged = False
+                            merged_at = None
+                            
+                            try:
+                                pr_detail_response = await client.get(
+                                    f"{self.base_url}/repos/{repo['owner']['login']}/{repo['name']}/pulls/{pr['number']}",
+                                    headers=self.headers
+                                )
+                                if pr_detail_response.status_code == 200:
+                                    pr_detail_data = pr_detail_response.json()
+                                    is_merged = pr_detail_data.get('merged', False)
+                                    merged_at = pr_detail_data.get('merged_at')
+                            except:
+                                # Fallback: if PR is closed and has a pull_request URL, check if it's merged
+                                pass
+                            
+                            pr_detail = {
+                                'number': pr['number'],
+                                'title': pr['title'],
+                                'state': pr['state'],
+                                'created_at': pr['created_at'],
+                                'closed_at': pr.get('closed_at') or merged_at,
+                                'repository': repo['name'],
+                                'repository_url': repo['html_url'],
+                                'url': pr['html_url'],
+                                'merged': is_merged
+                            }
+                            
+                            all_prs.append(pr_detail)
+                            pr_stats['total_prs'] += 1
+                            
+                            if pr['state'] == 'open':
+                                pr_stats['open_prs'] += 1
+                            elif is_merged:
+                                pr_stats['merged_prs'] += 1
+                            else:
+                                pr_stats['closed_prs'] += 1
+                    
+                    # Get PR reviews by user
+                    review_response = await client.get(
+                        f"{self.base_url}/search/issues",
+                        headers=self.headers,
+                        params={
+                            'q': f'type:pr reviewed-by:{username} repo:{repo["owner"]["login"]}/{repo["name"]}',
+                            'per_page': 100
+                        }
+                    )
+                    
+                    if review_response.status_code == 200:
+                        review_data = review_response.json()
+                        pr_stats['total_reviews'] += review_data.get('total_count', 0)
+                        
+            except Exception as e:
+                continue
+        
+        # Calculate additional metrics
+        merge_rate = (pr_stats['merged_prs'] / pr_stats['total_prs'] * 100) if pr_stats['total_prs'] > 0 else 0
+        
+        # Get merge time statistics
+        merge_times = []
+        for pr in all_prs:
+            if pr['merged'] and pr['closed_at']:
+                try:
+                    created = datetime.strptime(pr['created_at'], '%Y-%m-%dT%H:%M:%SZ')
+                    closed = datetime.strptime(pr['closed_at'], '%Y-%m-%dT%H:%M:%SZ')
+                    hours = (closed - created).total_seconds() / 3600
+                    merge_times.append(hours)
+                except:
+                    continue
+        
+        avg_merge_time_hours = sum(merge_times) / len(merge_times) if merge_times else 0
+        
+        # Sort PRs by date
+        all_prs.sort(key=lambda x: x['created_at'], reverse=True)
+        
+        return {
+            'statistics': {
+                **pr_stats,
+                'merge_rate_percentage': round(merge_rate, 2),
+                'avg_merge_time_hours': round(avg_merge_time_hours, 2),
+                'collaboration_score': min(100, round((pr_stats['total_reviews'] * 2 + pr_stats['merged_prs']) / 3, 2))
+            },
+            'recent_prs': all_prs[:20],
+            'repositories_analyzed': min(15, len(repos))
+        }
+    
+    async def analyze_organization(self, org_name: str) -> Dict[str, Any]:
+        """Analyze GitHub organization/team data"""
+        import asyncio
+        
+        try:
+            async with httpx.AsyncClient() as client:
+                # Get organization details
+                org_response = await client.get(
+                    f"{self.base_url}/orgs/{org_name}",
+                    headers=self.headers
+                )
+                org_response.raise_for_status()
+                org_data = org_response.json()
+                
+                # Get organization members
+                members_response = await client.get(
+                    f"{self.base_url}/orgs/{org_name}/members",
+                    headers=self.headers,
+                    params={'per_page': 100}
+                )
+                members_response.raise_for_status()
+                members = members_response.json()
+                
+                # Get organization repositories
+                repos_response = await client.get(
+                    f"{self.base_url}/orgs/{org_name}/repos",
+                    headers=self.headers,
+                    params={'per_page': 100, 'sort': 'updated'}
+                )
+                repos_response.raise_for_status()
+                repos = repos_response.json()
+                
+                # Calculate statistics
+                total_stars = sum(repo.get('stargazers_count', 0) for repo in repos)
+                total_forks = sum(repo.get('forks_count', 0) for repo in repos)
+                total_watchers = sum(repo.get('watchers_count', 0) for repo in repos)
+                
+                # Language distribution
+                language_stats = {}
+                for repo in repos:
+                    if repo.get('language'):
+                        language_stats[repo['language']] = language_stats.get(repo['language'], 0) + 1
+                
+                # Get member details for top contributors
+                member_details = []
+                for member in members[:20]:  # Limit to top 20
+                    try:
+                        member_resp = await client.get(
+                            f"{self.base_url}/users/{member['login']}",
+                            headers=self.headers
+                        )
+                        if member_resp.status_code == 200:
+                            member_details.append(member_resp.json())
+                    except:
+                        continue
+                
+                # Calculate team diversity metrics
+                locations = {}
+                companies = {}
+                for member in member_details:
+                    if member.get('location'):
+                        loc = member['location']
+                        locations[loc] = locations.get(loc, 0) + 1
+                    if member.get('company'):
+                        comp = member['company'].strip('@').lower()
+                        companies[comp] = companies.get(comp, 0) + 1
+                
+                return {
+                    'organization': org_data,
+                    'statistics': {
+                        'total_members': len(members),
+                        'total_repos': len(repos),
+                        'total_stars': total_stars,
+                        'total_forks': total_forks,
+                        'total_watchers': total_watchers,
+                        'avg_stars_per_repo': round(total_stars / len(repos), 2) if repos else 0,
+                        'unique_locations': len(locations),
+                        'unique_companies': len(companies)
+                    },
+                    'language_distribution': language_stats,
+                    'members': member_details,
+                    'top_locations': sorted(locations.items(), key=lambda x: x[1], reverse=True)[:5],
+                    'top_companies': sorted(companies.items(), key=lambda x: x[1], reverse=True)[:5],
+                    'top_repos': sorted(repos, key=lambda x: x.get('stargazers_count', 0), reverse=True)[:10]
+                }
+        except Exception as e:
+            raise Exception(f"Failed to analyze organization: {str(e)}")
+    
+    async def get_technology_trends(self, username: str) -> Dict[str, Any]:
+        """Track technology adoption and usage trends"""
+        repos = await self.get_user_repositories(username)
+        
+        trends = {}
+        yearly_tech = {}
+        
+        for repo in repos:
+            if repo.get('language') and repo.get('created_at'):
+                year = repo['created_at'][:4]
+                lang = repo['language']
+                
+                if year not in yearly_tech:
+                    yearly_tech[year] = {}
+                yearly_tech[year][lang] = yearly_tech[year].get(lang, 0) + 1
+                
+                if lang not in trends:
+                    trends[lang] = {'count': 0, 'first_used': year, 'last_used': year, 'repos': []}
+                
+                trends[lang]['count'] += 1
+                trends[lang]['repos'].append(repo['name'])
+                if year < trends[lang]['first_used']:
+                    trends[lang]['first_used'] = year
+                if year > trends[lang]['last_used']:
+                    trends[lang]['last_used'] = year
+        
+        return {
+            'technology_trends': trends,
+            'yearly_adoption': yearly_tech,
+            'total_technologies': len(trends),
+            'most_used': max(trends.items(), key=lambda x: x[1]['count'])[0] if trends else None
+        }
+    
+    async def calculate_achievements(self, username: str) -> Dict[str, Any]:
+        """Calculate developer achievements and badges"""
+        user = await self.get_user_profile(username)
+        repos = await self.get_user_repositories(username)
+        events = await self.get_user_events(username, limit=300)
+        
+        achievements = []
+        stats = {
+            'total_stars': sum(r.get('stargazers_count', 0) for r in repos),
+            'total_forks': sum(r.get('forks_count', 0) for r in repos),
+            'total_repos': len(repos),
+            'languages': len(set(r.get('language') for r in repos if r.get('language')))
+        }
+        
+        if stats['total_stars'] >= 100:
+            achievements.append({'name': 'Star Collector', 'description': 'Earned 100+ stars', 'icon': 'fa-star', 'color': 'yellow'})
+        if stats['total_repos'] >= 50:
+            achievements.append({'name': 'Prolific Creator', 'description': '50+ repositories', 'icon': 'fa-code', 'color': 'blue'})
+        if stats['languages'] >= 5:
+            achievements.append({'name': 'Polyglot', 'description': '5+ programming languages', 'icon': 'fa-language', 'color': 'purple'})
+        if user.get('followers', 0) >= 100:
+            achievements.append({'name': 'Influencer', 'description': '100+ followers', 'icon': 'fa-users', 'color': 'pink'})
+        if len(events) >= 200:
+            achievements.append({'name': 'Active Contributor', 'description': 'High activity', 'icon': 'fa-fire', 'color': 'orange'})
+        
+        commit_count = len([e for e in events if e['type'] == 'PushEvent'])
+        if commit_count >= 100:
+            achievements.append({'name': 'Commit Master', 'description': '100+ recent commits', 'icon': 'fa-code-commit', 'color': 'green'})
+        
+        return {
+            'achievements': achievements,
+            'statistics': stats,
+            'achievement_count': len(achievements),
+            'level': 'Bronze' if len(achievements) < 3 else ('Silver' if len(achievements) < 5 else 'Gold')
+        }

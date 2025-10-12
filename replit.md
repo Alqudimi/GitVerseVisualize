@@ -125,6 +125,34 @@ Required environment variables:
 
 ## Recent Changes
 
+- **October 12, 2025**: Advanced Analytics - PR Analytics, Org Analytics, Tech Trends & Achievements
+  - **Pull Request Analytics**: Comprehensive PR pattern analysis with AI insights
+    - Created `/pr-analytics` page with detailed PR metrics and collaboration quality
+    - Analyzes PR creation patterns, review activity, merge times, and success rates
+    - Displays AI-powered insights on collaboration style and recommendations
+    - Shows PR distribution across repositories and review patterns
+    - API endpoint: `/api/pr-analytics/{username}`
+    - **Critical Bug Fix**: Fixed merged PR detection to use GitHub Pulls API instead of URL substring matching
+  
+  - **Organization/Team Analytics**: Team dynamics and collaboration culture analysis
+    - Built `/org-analytics` page for analyzing organization membership and team patterns
+    - Provides comprehensive org stats: member count, repositories, total stars
+    - Shows AI-powered team culture analysis and collaboration patterns
+    - Displays top contributors and repository distribution
+    - API endpoint: `/api/org-analytics/{org_name}`
+  
+  - **Technology Trends Tracker & Achievement System**: Combined tech evolution and gamification
+    - Created `/tech-achievements` page with dual functionality
+    - **Tech Trends**: Tracks language/framework adoption over time with AI trend analysis
+    - **Achievements**: Gamification with developer badges and milestones
+    - Shows technology evolution patterns and growth trajectory
+    - Displays earned badges with unlock criteria and progress tracking
+    - AI-powered insights on technology choices and career progression
+    - API endpoints: `/api/tech-trends/{username}`, `/api/achievements/{username}`
+  
+  - Created comprehensive documentation in NEW_FUNCTIONS.md
+  - Updated navigation across all pages to include new features
+
 - **October 12, 2025**: Enhanced Features - Network Analysis, Activity Heatmap & Learning Path
   - **Contributor Network Analysis**: Built collaboration analysis feature
     - Created `/network` page showing developer collaboration patterns

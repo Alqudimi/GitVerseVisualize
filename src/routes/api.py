@@ -318,3 +318,73 @@ async def get_learning_path(username: str) -> Dict[str, Any]:
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/pr-analytics/{username}")
+async def get_pr_analytics(username: str) -> Dict[str, Any]:
+    """Get pull request analytics and collaboration insights"""
+    try:
+        # Get PR data from GitHub
+        pr_data = await github_service.analyze_pull_requests(username)
+        
+        # Generate AI insights
+        ai_insights = await gemini_service.analyze_pull_request_patterns(
+            pr_data['statistics'],
+            pr_data['recent_prs']
+        )
+        
+        return {
+            "success": True,
+            "data": {
+                **pr_data,
+                "ai_insights": ai_insights.model_dump()
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/org-analytics/{org_name}")
+async def get_org_analytics(org_name: str) -> Dict[str, Any]:
+    """Get organization/team analytics and insights"""
+    try:
+        # Get organization data from GitHub
+        org_data = await github_service.analyze_organization(org_name)
+        
+        # Generate AI insights
+        ai_insights = await gemini_service.analyze_organization_team(
+            org_data['organization'],
+            org_data['statistics'],
+            org_data['language_distribution'],
+            org_data['members']
+        )
+        
+        return {
+            "success": True,
+            "data": {
+                **org_data,
+                "ai_insights": ai_insights.model_dump()
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/tech-trends/{username}")
+async def get_tech_trends(username: str) -> Dict[str, Any]:
+    """Get technology trends and adoption patterns"""
+    try:
+        trends = await github_service.get_technology_trends(username)
+        return {"success": True, "data": trends}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/achievements/{username}")
+async def get_achievements(username: str) -> Dict[str, Any]:
+    """Get developer achievements and badges"""
+    try:
+        achievements = await github_service.calculate_achievements(username)
+        return {"success": True, "data": achievements}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
