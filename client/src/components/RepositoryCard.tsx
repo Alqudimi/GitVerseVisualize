@@ -81,28 +81,49 @@ export default function RepositoryCard({ repository, position, index }: Reposito
       {/* Main card */}
       <RoundedBox
         ref={meshRef}
-        args={[3, 2, 0.2]}
-        radius={0.1}
+        args={[3.5, 2.5, 0.3]}
+        radius={0.15}
         smoothness={4}
-        scale={hovered ? 1.1 : 1}
+        scale={hovered ? 1.15 : 1}
+        castShadow
       >
         <meshStandardMaterial
           color={getCardColor()}
-          metalness={0.3}
-          roughness={0.4}
-          emissive={hovered ? new THREE.Color(getCardColor()).multiplyScalar(0.2) : new THREE.Color(0x000000)}
+          metalness={0.6}
+          roughness={0.2}
+          emissive={new THREE.Color(getCardColor())}
+          emissiveIntensity={hovered ? 0.4 : 0.1}
+        />
+      </RoundedBox>
+      
+      {/* Card border glow */}
+      <RoundedBox
+        args={[3.6, 2.6, 0.35]}
+        radius={0.16}
+        smoothness={4}
+        scale={hovered ? 1.15 : 1}
+      >
+        <meshStandardMaterial
+          color={getCardColor()}
+          transparent
+          opacity={hovered ? 0.3 : 0.1}
+          emissive={new THREE.Color(getCardColor())}
+          emissiveIntensity={0.5}
         />
       </RoundedBox>
 
       {/* Repository name */}
       <Text
-        position={[0, 0.5, 0.15]}
-        fontSize={0.2}
+        position={[0, 0.7, 0.2]}
+        fontSize={0.25}
         color="white"
         anchorX="center"
         anchorY="middle"
-        maxWidth={2.5}
+        maxWidth={3}
         font="/fonts/inter.json"
+        fontWeight={700}
+        outlineWidth={0.01}
+        outlineColor="#000000"
       >
         {repository.name}
       </Text>
@@ -110,9 +131,9 @@ export default function RepositoryCard({ repository, position, index }: Reposito
       {/* Language */}
       {repository.language && (
         <Text
-          position={[0, 0.1, 0.15]}
-          fontSize={0.12}
-          color="#cccccc"
+          position={[0, 0.3, 0.2]}
+          fontSize={0.15}
+          color="#06b6d4"
           anchorX="center"
           anchorY="middle"
           font="/fonts/inter.json"
@@ -123,36 +144,59 @@ export default function RepositoryCard({ repository, position, index }: Reposito
 
       {/* Stars */}
       <Text
-        position={[0, -0.2, 0.15]}
-        fontSize={0.1}
-        color="#ffff00"
+        position={[-0.6, -0.3, 0.2]}
+        fontSize={0.15}
+        color="#fbbf24"
         anchorX="center"
         anchorY="middle"
         font="/fonts/inter.json"
       >
-        ⭐ {repository.stargazers_count}
+        ⭐ {repository.stargazers_count.toLocaleString()}
       </Text>
 
       {/* Forks */}
       <Text
-        position={[0, -0.4, 0.15]}
-        fontSize={0.1}
-        color="#888888"
+        position={[0.6, -0.3, 0.2]}
+        fontSize={0.15}
+        color="#a855f7"
         anchorX="center"
         anchorY="middle"
         font="/fonts/inter.json"
       >
-        🍴 {repository.forks_count}
+        🍴 {repository.forks_count.toLocaleString()}
       </Text>
+      
+      {/* Description preview (if available) */}
+      {repository.description && (
+        <Text
+          position={[0, -0.7, 0.2]}
+          fontSize={0.1}
+          color="#9ca3af"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={3}
+          font="/fonts/inter.json"
+        >
+          {repository.description.slice(0, 50)}{repository.description.length > 50 ? '...' : ''}
+        </Text>
+      )}
 
       {/* Hover glow effect */}
       {hovered && (
-        <pointLight
-          position={[0, 0, 1]}
-          intensity={0.5}
-          color={getCardColor()}
-          distance={5}
-        />
+        <>
+          <pointLight
+            position={[0, 0, 1]}
+            intensity={1}
+            color={getCardColor()}
+            distance={8}
+          />
+          <pointLight
+            position={[0, 0, -1]}
+            intensity={0.5}
+            color={getCardColor()}
+            distance={6}
+          />
+        </>
       )}
     </group>
   );

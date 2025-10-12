@@ -12,6 +12,7 @@ import CommitTimeline from "./CommitTimeline";
 import GalaxyView from "./GalaxyView";
 import NetworkView from "./NetworkView";
 import CityView from "./CityView";
+import UserProfileCard from "./UserProfileCard";
 import { useGitHub } from "../stores/useGitHub";
 import { VisualizationMode } from "./VisualizationModeSelector";
 
@@ -141,17 +142,11 @@ export default function GitHubVisualizer({ username, visualizationMode = "defaul
             
             {visualizationMode === "default" && (
               <>
-                {/* User info display */}
-                <group position={[0, 8, 0]}>
-                  <mesh>
-                    <planeGeometry args={[6, 2]} />
-                    <meshStandardMaterial
-                      color="#1f2937"
-                      transparent
-                      opacity={0.8}
-                    />
-                  </mesh>
-                </group>
+                {/* User Profile Card */}
+                <UserProfileCard
+                  user={userProfile}
+                  position={[0, 8, 0]}
+                />
 
                 {/* Repository cards in a spiral pattern */}
                 {repositories.length > 0 && (
