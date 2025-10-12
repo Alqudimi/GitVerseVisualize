@@ -48,3 +48,15 @@ async def repository_detail_page():
 @app.get("/discover")
 async def discover_page():
     return FileResponse("static/discover.html")
+
+@app.get("/network")
+async def network_page():
+    return FileResponse("static/network.html")
+
+@app.get("/heatmap")
+async def heatmap_page():
+    return FileResponse("static/heatmap.html")
+
+@app.get("/learning-path")
+async def learning_path_page():
+    return FileResponse("static/learning-path.html")

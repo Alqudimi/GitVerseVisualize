@@ -419,3 +419,196 @@ class GitHubService:
                     detailed_users.append(user)
             
             return detailed_users
+    
+    async def analyze_contributor_network(self, username: str) -> Dict[str, Any]:
+        """Analyze user's contributor network and collaboration patterns"""
+        import asyncio
+        from collections import defaultdict
+        
+        # Get user's repositories
+        repos = await self.get_user_repositories(username)
+        
+        # Track collaborators across all repos
+        collaborator_stats = defaultdict(lambda: {
+            'name': '',
+            'avatar_url': '',
+            'contributions': 0,
+            'repos_shared': set(),
+            'profile_url': ''
+        })
+        
+        # Analyze contributors for each repository (limit to top 20 repos for performance)
+        for repo in repos[:20]:
+            if not repo.get('fork', False):  # Skip forked repos
+                try:
+                    contributors = await self.get_repository_contributors(username, repo['name'], limit=30)
+                    
+                    for contributor in contributors:
+                        if contributor.get('login') and contributor['login'].lower() != username.lower():
+                            login = contributor['login']
+                            collaborator_stats[login]['name'] = login
+                            collaborator_stats[login]['avatar_url'] = contributor.get('avatar_url', '')
+                            collaborator_stats[login]['contributions'] += contributor.get('contributions', 0)
+                            collaborator_stats[login]['repos_shared'].add(repo['name'])
+                            collaborator_stats[login]['profile_url'] = contributor.get('html_url', '')
+                except:
+                    continue
+        
+        # Convert to list and format
+        collaborators = []
+        for login, stats in collaborator_stats.items():
+            collaborators.append({
+                'login': login,
+                'name': stats['name'],
+                'avatar_url': stats['avatar_url'],
+                'profile_url': stats['profile_url'],
+                'total_contributions': stats['contributions'],
+                'repos_count': len(stats['repos_shared']),
+                'repos_shared': list(stats['repos_shared'])
+            })
+        
+        # Sort by repos_count (most collaborative) then contributions
+        collaborators.sort(key=lambda x: (x['repos_count'], x['total_contributions']), reverse=True)
+        
+        # Get top collaborators
+        top_collaborators = collaborators[:10]
+        
+        # Calculate network statistics
+        total_collaborators = len(collaborators)
+        total_contributions = sum(c['total_contributions'] for c in collaborators)
+        avg_contributions_per_collaborator = total_contributions / total_collaborators if total_collaborators > 0 else 0
+        
+        # Find most collaborative repos (repos with most contributors)
+        repo_contributor_count = defaultdict(int)
+        for collab in collaborators:
+            for repo in collab['repos_shared']:
+                repo_contributor_count[repo] += 1
+        
+        most_collaborative_repos = sorted(
+            repo_contributor_count.items(), 
+            key=lambda x: x[1], 
+            reverse=True
+        )[:5]
+        
+        return {
+            'top_collaborators': top_collaborators,
+            'total_collaborators': total_collaborators,
+            'total_contributions': total_contributions,
+            'avg_contributions_per_collaborator': round(avg_contributions_per_collaborator, 1),
+            'most_collaborative_repos': [
+                {'name': repo, 'collaborators': count} 
+                for repo, count in most_collaborative_repos
+            ],
+            'collaboration_score': min(100, int((total_collaborators / 50) * 100)) if total_collaborators > 0 else 0,
+            'network_strength': 'Strong' if total_collaborators >= 20 else 'Moderate' if total_collaborators >= 10 else 'Developing'
+        }
+    
+    async def get_activity_heatmap(self, username: str, days: int = 365) -> Dict[str, Any]:
+        """Get user's activity heatmap data for the past N days"""
+        from datetime import datetime, timedelta
+        from collections import defaultdict
+        
+        # Get user events
+        events = await self.get_user_events(username, limit=300)
+        
+        # Initialize date range
+        end_date = datetime.now()
+        start_date = end_date - timedelta(days=days)
+        
+        # Track activity by date
+        activity_by_date = defaultdict(lambda: {
+            'total_events': 0,
+            'commits': 0,
+            'prs': 0,
+            'issues': 0,
+            'reviews': 0,
+            'other': 0
+        })
+        
+        # Process events
+        for event in events:
+            if event.get('created_at'):
+                event_date = datetime.strptime(event['created_at'], '%Y-%m-%dT%H:%M:%SZ')
+                date_key = event_date.strftime('%Y-%m-%d')
+                
+                event_type = event.get('type', '')
+                activity_by_date[date_key]['total_events'] += 1
+                
+                if event_type == 'PushEvent':
+                    # Count commits
+                    commits = event.get('payload', {}).get('commits', [])
+                    activity_by_date[date_key]['commits'] += len(commits)
+                elif event_type == 'PullRequestEvent':
+                    activity_by_date[date_key]['prs'] += 1
+                elif event_type in ['IssuesEvent', 'IssueCommentEvent']:
+                    activity_by_date[date_key]['issues'] += 1
+                elif event_type == 'PullRequestReviewEvent':
+                    activity_by_date[date_key]['reviews'] += 1
+                else:
+                    activity_by_date[date_key]['other'] += 1
+        
+        # Convert to list format
+        heatmap_data = []
+        current_date = start_date
+        while current_date <= end_date:
+            date_key = current_date.strftime('%Y-%m-%d')
+            day_data = activity_by_date.get(date_key, {
+                'total_events': 0,
+                'commits': 0,
+                'prs': 0,
+                'issues': 0,
+                'reviews': 0,
+                'other': 0
+            })
+            
+            heatmap_data.append({
+                'date': date_key,
+                'day_of_week': current_date.strftime('%A'),
+                'week_of_year': current_date.isocalendar()[1],
+                'month': current_date.strftime('%B'),
+                **day_data
+            })
+            
+            current_date += timedelta(days=1)
+        
+        # Calculate statistics
+        total_active_days = sum(1 for d in heatmap_data if d['total_events'] > 0)
+        total_events = sum(d['total_events'] for d in heatmap_data)
+        total_commits = sum(d['commits'] for d in heatmap_data)
+        max_events_day = max(heatmap_data, key=lambda x: x['total_events']) if heatmap_data else None
+        
+        # Get streak information
+        current_streak = 0
+        longest_streak = 0
+        temp_streak = 0
+        
+        for day in reversed(heatmap_data):
+            if day['total_events'] > 0:
+                temp_streak += 1
+                if current_streak == 0:
+                    current_streak = temp_streak
+            else:
+                if temp_streak > longest_streak:
+                    longest_streak = temp_streak
+                temp_streak = 0
+        
+        longest_streak = max(longest_streak, temp_streak)
+        
+        return {
+            'heatmap_data': heatmap_data,
+            'statistics': {
+                'total_active_days': total_active_days,
+                'total_events': total_events,
+                'total_commits': total_commits,
+                'avg_events_per_day': round(total_events / days, 2) if days > 0 else 0,
+                'current_streak': current_streak,
+                'longest_streak': longest_streak,
+                'most_active_day': max_events_day['date'] if max_events_day else None,
+                'max_events_in_day': max_events_day['total_events'] if max_events_day else 0
+            },
+            'date_range': {
+                'start': start_date.strftime('%Y-%m-%d'),
+                'end': end_date.strftime('%Y-%m-%d'),
+                'days': days
+            }
+        }

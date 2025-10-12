@@ -68,6 +68,17 @@ class RepositoryInsights(BaseModel):
     learning_value: str
 
 
+class LearningPath(BaseModel):
+    overview: str
+    current_level: str
+    target_role: str
+    timeline_months: int
+    phases: List[Dict[str, Any]]
+    key_skills_to_develop: List[str]
+    recommended_resources: List[Dict[str, str]]
+    milestones: List[str]
+
+
 class GeminiService:
     """Service for AI-powered analysis using Gemini"""
     
@@ -444,4 +455,87 @@ class GeminiService:
                 recommendations=[],
                 target_audience="General developers",
                 learning_value="Various programming concepts"
+            )
+    
+    @staticmethod
+    async def generate_learning_path(
+        user_data: Dict[str, Any],
+        repos_data: List[Dict],
+        languages_data: Dict[str, int],
+        skills_analysis: Dict[str, Any]
+    ) -> LearningPath:
+        """Generate AI-powered personalized learning path"""
+        try:
+            context = f"""
+            Create a personalized learning path for this developer based on their GitHub profile:
+            
+            Developer: {user_data.get('login', 'N/A')}
+            Bio: {user_data.get('bio', 'N/A')}
+            Public Repos: {user_data.get('public_repos', 0)}
+            
+            Current Skills (from analysis):
+            - Primary Skills: {json.dumps(skills_analysis.get('primary_skills', [])[:5], indent=2)}
+            - Skill Level: {skills_analysis.get('skill_level', 'Unknown')}
+            - Growth Areas: {json.dumps(skills_analysis.get('growth_areas', []), indent=2)}
+            
+            Top Languages:
+            {json.dumps(languages_data, indent=2)}
+            
+            Sample Projects:
+            {json.dumps([{'name': r.get('name'), 'language': r.get('language'), 'description': r.get('description')} for r in repos_data[:5]], indent=2)}
+            """
+            
+            system_prompt = """You are an expert career development advisor for software developers.
+            Create a comprehensive, personalized learning path that includes:
+            
+            1. Overview: A motivating 2-3 sentence summary of the learning journey
+            2. Current Level: Assessment of where they are now (Junior/Mid/Senior/Expert)
+            3. Target Role: Suggested career goal based on their interests (e.g., "Senior Full-Stack Developer", "ML Engineer")
+            4. Timeline: Realistic timeline in months (6-24 months)
+            5. Phases: 3-5 learning phases, each with:
+               - phase_number: 1, 2, 3...
+               - title: Phase name
+               - duration_weeks: Duration in weeks
+               - focus_areas: List of 3-5 specific topics to learn
+               - projects: List of 2-3 project ideas to practice
+               - resources: List of learning resources (courses, books, docs)
+            6. Key Skills to Develop: List of 5-7 essential skills they need to master
+            7. Recommended Resources: List of 5-8 high-quality learning resources with:
+               - type: "course", "book", "documentation", "tutorial", "practice"
+               - title: Resource name
+               - description: Brief description
+               - priority: "high", "medium", or "low"
+            8. Milestones: List of 5-7 measurable milestones to track progress
+            
+            Make it specific, actionable, and tailored to their current skill set and interests.
+            Respond in JSON format matching the LearningPath schema."""
+            
+            response = await run_in_threadpool(
+                client.models.generate_content,
+                model="gemini-2.5-flash",
+                contents=[types.Content(role="user", parts=[types.Part(text=context)])],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                    response_schema=LearningPath,
+                ),
+            )
+            
+            if response.text:
+                data = json.loads(response.text)
+                return LearningPath(**data)
+            else:
+                raise ValueError("Empty response from Gemini")
+                
+        except Exception as e:
+            logging.error(f"Failed to generate learning path: {e}")
+            return LearningPath(
+                overview="Unable to generate learning path at this time.",
+                current_level="Unknown",
+                target_role="Software Developer",
+                timeline_months=12,
+                phases=[],
+                key_skills_to_develop=[],
+                recommended_resources=[],
+                milestones=[]
             )

@@ -125,6 +125,34 @@ Required environment variables:
 
 ## Recent Changes
 
+- **October 12, 2025**: Enhanced Features - Network Analysis, Activity Heatmap & Learning Path
+  - **Contributor Network Analysis**: Built collaboration analysis feature
+    - Created `/network` page showing developer collaboration patterns
+    - Analyzes top collaborators across repositories
+    - Displays collaboration metrics: total collaborators, network strength score
+    - Shows most collaborative repositories
+    - Visual bar chart of collaboration distribution
+    - API endpoint: `/api/network/{username}`
+  
+  - **GitHub Activity Heatmap**: Created 365-day contribution calendar
+    - Built `/heatmap` page with GitHub-style contribution heatmap
+    - Visualizes daily activity intensity with color-coded cells
+    - Tracks activity streaks (current and longest)
+    - Displays activity breakdown by type (commits, PRs, issues, reviews)
+    - Shows most active day and average events per day
+    - API endpoint: `/api/activity/heatmap/{username}`
+  
+  - **AI Learning Path Generator**: AI-powered personalized career roadmap
+    - Created `/learning-path` page with custom learning journey
+    - Generates structured phases with focus areas and projects
+    - Provides curated resources organized by priority
+    - Shows measurable milestones for tracking progress
+    - Integrates with skills analysis for personalized recommendations
+    - API endpoint: `/api/ai/learning-path/{username}`
+  
+  - Created comprehensive documentation in NEW_ENHANCED_FEATURES.md
+  - Updated navigation across all pages to include new features
+
 - **October 12, 2025**: New Features - Repository Deep Dive & Developer Discovery
   - **Repository Deep Dive**: Created comprehensive repository analysis page with AI insights
     - Added `/repository-detail` page with full repository analysis

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Heatmap - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        .heatmap-cell {
+            width: 12px;
+            height: 12px;
+            margin: 1px;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        .heatmap-cell:hover {
+            transform: scale(1.5);
+            z-index: 10;
+            position: relative;
+        }
+        .level-0 { background-color: #1a1a2e; }
+        .level-1 { background-color: #0e4429; }
+        .level-2 { background-color: #006d32; }
+        .level-3 { background-color: #26a641; }
+        .level-4 { background-color: #39d353; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-30 backdrop-blur-md border-b border-purple-500 border-opacity-30 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fab fa-github text-3xl text-purple-400"></i>
+                    <span class="text-xl font-bold">GitHub Analyzer</span>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="/" class="hover:text-purple-400 transition"><i class="fas fa-home mr-2"></i>Home</a>
+                    <a href="/profile" class="hover:text-purple-400 transition"><i class="fas fa-user mr-2"></i>Profile</a>
+                    <a href="/repositories" class="hover:text-purple-400 transition"><i class="fas fa-code-branch mr-2"></i>Repositories</a>
+                    <a href="/analytics" class="hover:text-purple-400 transition"><i class="fas fa-chart-line mr-2"></i>Analytics</a>
+                    <a href="/ai-insights" class="hover:text-purple-400 transition"><i class="fas fa-brain mr-2"></i>AI Insights</a>
+                    <a href="/network" class="hover:text-purple-400 transition"><i class="fas fa-project-diagram mr-2"></i>Network</a>
+                    <a href="/heatmap" class="text-purple-400"><i class="fas fa-calendar-alt mr-2"></i>Heatmap</a>
+                    <a href="/compare" class="hover:text-purple-400 transition"><i class="fas fa-balance-scale mr-2"></i>Compare</a>
+                    <a href="/discover" class="hover:text-purple-400 transition"><i class="fas fa-compass mr-2"></i>Discover</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-3 gradient-text">
+                <i class="fas fa-calendar-alt mr-3"></i>Activity Heatmap
+            </h1>
+            <p class="text-gray-300 text-lg" id="username-display">Loading activity data...</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-b-2 border-purple-500"></div>
+            <p class="mt-4 text-gray-300">Analyzing activity patterns...</p>
+        </div>
+
+        <!-- Content -->
+        <div id="content" class="hidden">
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+                <div class="glass-card p-6 text-center">
+                    <div class="text-green-400 text-4xl mb-2">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="active-days">0</div>
+                    <div class="text-gray-400 text-sm">Active Days</div>
+                </div>
+                
+                <div class="glass-card p-6 text-center">
+                    <div class="text-blue-400 text-4xl mb-2">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="current-streak">0</div>
+                    <div class="text-gray-400 text-sm">Current Streak</div>
+                </div>
+                
+                <div class="glass-card p-6 text-center">
+                    <div class="text-yellow-400 text-4xl mb-2">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="longest-streak">0</div>
+                    <div class="text-gray-400 text-sm">Longest Streak</div>
+                </div>
+                
+                <div class="glass-card p-6 text-center">
+                    <div class="text-purple-400 text-4xl mb-2">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="total-commits">0</div>
+                    <div class="text-gray-400 text-sm">Total Commits</div>
+                </div>
+                
+                <div class="glass-card p-6 text-center">
+                    <div class="text-pink-400 text-4xl mb-2">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="avg-events">0</div>
+                    <div class="text-gray-400 text-sm">Avg Events/Day</div>
+                </div>
+            </div>
+
+            <!-- Heatmap -->
+            <div class="glass-card p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">
+                        <i class="fas fa-calendar mr-2 text-purple-400"></i>
+                        365-Day Activity Calendar
+                    </h2>
+                    <div class="flex items-center space-x-2 text-sm">
+                        <span class="text-gray-400">Less</span>
+                        <div class="flex space-x-1">
+                            <div class="heatmap-cell level-0"></div>
+                            <div class="heatmap-cell level-1"></div>
+                            <div class="heatmap-cell level-2"></div>
+                            <div class="heatmap-cell level-3"></div>
+                            <div class="heatmap-cell level-4"></div>
+                        </div>
+                        <span class="text-gray-400">More</span>
+                    </div>
+                </div>
+                <div id="heatmap-container" class="overflow-x-auto">
+                    <div id="heatmap-grid" class="inline-flex flex-col"></div>
+                </div>
+            </div>
+
+            <!-- Tooltip -->
+            <div id="tooltip" class="hidden fixed bg-gray-900 text-white px-3 py-2 rounded-lg shadow-lg text-sm z-50 pointer-events-none"></div>
+
+            <!-- Most Active Day -->
+            <div class="glass-card p-6">
+                <h2 class="text-2xl font-bold mb-4">
+                    <i class="fas fa-star mr-2 text-yellow-400"></i>
+                    Most Active Day
+                </h2>
+                <div id="most-active-day" class="text-center py-8 text-gray-400">
+                    <p>No activity data available</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="error" class="hidden text-center py-20">
+            <div class="text-red-500 text-6xl mb-4">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-2">Error Loading Heatmap</h2>
+            <p class="text-gray-400" id="error-message"></p>
+            <a href="/" class="mt-6 inline-block bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg transition">
+                <i class="fas fa-home mr-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script src="/static/js/heatmap.js"></script>
+</body>
+</html>

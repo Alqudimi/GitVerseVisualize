@@ -257,3 +257,64 @@ async def discover_developers(
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/network/{username}")
+async def get_contributor_network(username: str) -> Dict[str, Any]:
+    """Get contributor network analysis for a developer"""
+    try:
+        network_data = await github_service.analyze_contributor_network(username)
+        
+        return {
+            "success": True,
+            "data": network_data
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/activity/heatmap/{username}")
+async def get_activity_heatmap(username: str, days: int = 365) -> Dict[str, Any]:
+    """Get activity heatmap data for a developer"""
+    try:
+        heatmap_data = await github_service.get_activity_heatmap(username, days)
+        
+        return {
+            "success": True,
+            "data": heatmap_data
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/ai/learning-path/{username}")
+async def get_learning_path(username: str) -> Dict[str, Any]:
+    """Get AI-generated personalized learning path for a developer"""
+    try:
+        # Fetch GitHub data
+        user = await github_service.get_user_profile(username)
+        repos = await github_service.get_user_repositories(username)
+        
+        # Get language distribution
+        languages_data = {}
+        for repo in repos:
+            if repo.get('language'):
+                languages_data[repo['language']] = languages_data.get(repo['language'], 0) + 1
+        
+        # Get skills analysis first
+        skills_analysis = await gemini_service.analyze_developer_skills(repos, languages_data)
+        
+        # Generate learning path
+        learning_path = await gemini_service.generate_learning_path(
+            user, 
+            repos, 
+            languages_data,
+            skills_analysis.model_dump()
+        )
+        
+        return {
+            "success": True,
+            "data": learning_path.model_dump()
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
