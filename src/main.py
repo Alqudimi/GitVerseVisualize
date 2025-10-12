@@ -40,3 +40,11 @@ async def ai_insights_page():
 @app.get("/compare")
 async def compare_page():
     return FileResponse("static/compare.html")
+
+@app.get("/repository-detail")
+async def repository_detail_page():
+    return FileResponse("static/repository-detail.html")
+
+@app.get("/discover")
+async def discover_page():
+    return FileResponse("static/discover.html")

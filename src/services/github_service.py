@@ -373,3 +373,49 @@ class GitHubService:
             'commit_timeline': commit_dates,
             'top_contributors': contributors[:10]
         }
+    
+    async def search_developers(
+        self, 
+        language: Optional[str] = None, 
+        location: Optional[str] = None, 
+        min_followers: int = 10,
+        limit: int = 30
+    ) -> List[Dict[str, Any]]:
+        """Search for developers based on criteria"""
+        query_parts = []
+        
+        if language:
+            query_parts.append(f"language:{language}")
+        if location:
+            query_parts.append(f"location:{location}")
+        if min_followers > 0:
+            query_parts.append(f"followers:>={min_followers}")
+        
+        query_parts.append("type:user")
+        query = " ".join(query_parts)
+        
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"{self.base_url}/search/users",
+                headers=self.headers,
+                params={
+                    "q": query,
+                    "sort": "followers",
+                    "order": "desc",
+                    "per_page": min(limit, 100)
+                }
+            )
+            response.raise_for_status()
+            data = response.json()
+            
+            users = data.get('items', [])
+            
+            detailed_users = []
+            for user in users[:limit]:
+                try:
+                    user_details = await self.get_user_profile(user['login'])
+                    detailed_users.append(user_details)
+                except:
+                    detailed_users.append(user)
+            
+            return detailed_users

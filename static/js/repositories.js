@@ -54,6 +54,8 @@ function displayRepositories() {
         const updatedDate = new Date(repo.updated_at);
         const timeAgo = getTimeAgo(updatedDate);
         
+        const username = localStorage.getItem('github_username');
+        
         repoEl.innerHTML = `
             <div class="flex flex-col md:flex-row md:items-start md:justify-between">
                 <div class="flex-1">
@@ -75,6 +77,13 @@ function displayRepositories() {
                         ${repo.license ? `<span><i class="fas fa-balance-scale"></i> ${repo.license.name}</span>` : ''}
                         <span><i class="fas fa-clock"></i> ${timeAgo}</span>
                     </div>
+                </div>
+                <div class="mt-4 md:mt-0 md:ml-4">
+                    <a href="/repository-detail?user=${username}&repo=${repo.name}" 
+                       class="inline-flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition">
+                        <i class="fas fa-microscope mr-2"></i>
+                        Deep Dive
+                    </a>
                 </div>
             </div>
         `;

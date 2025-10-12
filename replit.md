@@ -125,6 +125,26 @@ Required environment variables:
 
 ## Recent Changes
 
+- **October 12, 2025**: New Features - Repository Deep Dive & Developer Discovery
+  - **Repository Deep Dive**: Created comprehensive repository analysis page with AI insights
+    - Added `/repository-detail` page with full repository analysis
+    - Displays code quality, maintainability, and community health scores (1-100)
+    - Shows AI-powered overview, technical stack, key features, and recommendations
+    - Includes language distribution charts and top contributors
+    - Added "Deep Dive" button to all repository cards
+    - API endpoint: `/api/repo/{username}/{repo_name}/analyze`
+  
+  - **Trending Developers Discovery**: Built developer search and discovery feature
+    - Created `/discover` page to find developers by language, location, and followers
+    - Search filters: programming language, location, minimum followers
+    - Displays developer cards with avatars, stats, bio, and company
+    - Quick analyze and profile view actions
+    - API endpoint: `/api/discover/developers`
+    - Updated navigation across all pages to include Discover link
+  
+  - Created comprehensive documentation in NEW_FEATURES.md
+  - Enhanced navigation with new Discover menu item
+
 - **October 12, 2025**: Developer Comparison Feature
   - Created new `/compare` page for side-by-side developer comparison
   - Added AI-powered comparison analysis with Gemini

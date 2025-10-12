@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repository Deep Dive - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen text-white">
+    <div class="gradient-bg"></div>
+    
+    <nav class="nav-bar">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fab fa-github text-3xl"></i>
+                    <span class="text-xl font-bold">GitHub Analyzer</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="/" class="hover:text-purple-400 transition"><i class="fas fa-home mr-2"></i>Home</a>
+                    <a href="/profile" class="hover:text-purple-400 transition"><i class="fas fa-user mr-2"></i>Profile</a>
+                    <a href="/repositories" class="hover:text-purple-400 transition"><i class="fas fa-code-branch mr-2"></i>Repositories</a>
+                    <a href="/analytics" class="hover:text-purple-400 transition"><i class="fas fa-chart-line mr-2"></i>Analytics</a>
+                    <a href="/ai-insights" class="hover:text-purple-400 transition"><i class="fas fa-brain mr-2"></i>AI Insights</a>
+                    <a href="/compare" class="hover:text-purple-400 transition"><i class="fas fa-balance-scale mr-2"></i>Compare</a>
+                    <a href="/discover" class="hover:text-purple-400 transition"><i class="fas fa-compass mr-2"></i>Discover</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-8 relative z-10">
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500"></div>
+            <p class="mt-4 text-xl">Loading repository analysis...</p>
+        </div>
+
+        <div id="error" class="hidden text-center py-20">
+            <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4"></i>
+            <p class="text-xl" id="error-message"></p>
+            <a href="/repositories" class="mt-6 inline-block px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Repositories
+            </a>
+        </div>
+
+        <div id="content" class="hidden">
+            <div class="mb-8">
+                <a href="/repositories" class="text-purple-400 hover:text-purple-300 transition">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Repositories
+                </a>
+            </div>
+
+            <div class="glass-card p-8 mb-8">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center mb-4">
+                            <i class="fas fa-code-branch text-4xl text-purple-500 mr-4"></i>
+                            <div>
+                                <h1 class="text-3xl font-bold mb-2" id="repo-title"></h1>
+                                <p class="text-gray-400" id="repo-description"></p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-4 mt-4">
+                            <div class="stat-badge">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <span id="stars">0</span> Stars
+                            </div>
+                            <div class="stat-badge">
+                                <i class="fas fa-code-branch text-blue-400"></i>
+                                <span id="forks">0</span> Forks
+                            </div>
+                            <div class="stat-badge">
+                                <i class="fas fa-eye text-green-400"></i>
+                                <span id="watchers">0</span> Watchers
+                            </div>
+                            <div class="stat-badge">
+                                <i class="fas fa-exclamation-circle text-red-400"></i>
+                                <span id="issues">0</span> Issues
+                            </div>
+                        </div>
+                    </div>
+                    <a id="github-link" href="#" target="_blank" class="ml-4 px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-lg transition">
+                        <i class="fab fa-github mr-2"></i>View on GitHub
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold">Code Quality</h3>
+                        <i class="fas fa-code text-2xl text-blue-400"></i>
+                    </div>
+                    <div class="score-circle mb-2">
+                        <div class="score-value" id="quality-score">0</div>
+                        <svg class="score-ring">
+                            <circle id="quality-ring" cx="50%" cy="50%" r="45%" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold">Maintainability</h3>
+                        <i class="fas fa-tools text-2xl text-green-400"></i>
+                    </div>
+                    <div class="score-circle mb-2">
+                        <div class="score-value" id="maintainability-score">0</div>
+                        <svg class="score-ring">
+                            <circle id="maintainability-ring" cx="50%" cy="50%" r="45%" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold">Community Health</h3>
+                        <i class="fas fa-users text-2xl text-purple-400"></i>
+                    </div>
+                    <div class="score-circle mb-2">
+                        <div class="score-value" id="community-score">0</div>
+                        <svg class="score-ring">
+                            <circle id="community-ring" cx="50%" cy="50%" r="45%" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-lightbulb text-yellow-400 mr-3"></i>
+                    AI-Powered Overview
+                </h2>
+                <p class="text-lg leading-relaxed mb-6" id="ai-overview"></p>
+                <div class="border-t border-gray-700 pt-6">
+                    <h3 class="text-xl font-semibold mb-4">Purpose & Value</h3>
+                    <p class="text-gray-300 leading-relaxed" id="ai-purpose"></p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-layer-group text-purple-400 mr-3"></i>
+                        Technical Stack
+                    </h3>
+                    <div id="tech-stack" class="space-y-2"></div>
+                </div>
+
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-star text-yellow-400 mr-3"></i>
+                        Key Features
+                    </h3>
+                    <div id="key-features" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-chart-pie text-blue-400 mr-3"></i>
+                        Languages
+                    </h3>
+                    <canvas id="languageChart"></canvas>
+                </div>
+
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-users text-green-400 mr-3"></i>
+                        Top Contributors
+                    </h3>
+                    <div id="contributors" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center text-green-400">
+                        <i class="fas fa-check-circle mr-3"></i>
+                        Strengths
+                    </h3>
+                    <ul id="strengths" class="space-y-2"></ul>
+                </div>
+
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center text-orange-400">
+                        <i class="fas fa-arrow-up mr-3"></i>
+                        Improvement Areas
+                    </h3>
+                    <ul id="improvements" class="space-y-2"></ul>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 mb-8">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-tasks text-blue-400 mr-3"></i>
+                    Recommendations
+                </h2>
+                <div id="recommendations" class="space-y-3"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-bullseye text-purple-400 mr-3"></i>
+                        Target Audience
+                    </h3>
+                    <p class="text-gray-300" id="target-audience"></p>
+                </div>
+
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-graduation-cap text-green-400 mr-3"></i>
+                        Learning Value
+                    </h3>
+                    <p class="text-gray-300" id="learning-value"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/repository-detail.js"></script>
+</body>
+</html>

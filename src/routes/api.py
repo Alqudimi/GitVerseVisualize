@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from src.services.github_service import GitHubService
 from src.services.gemini_service import GeminiService
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 router = APIRouter(prefix="/api", tags=["api"])
 github_service = GitHubService()
@@ -221,6 +221,38 @@ async def analyze_repository(username: str, repo_name: str) -> Dict[str, Any]:
             "data": {
                 **repo_analysis,
                 "ai_insights": ai_insights.model_dump()
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/discover/developers")
+async def discover_developers(
+    language: Optional[str] = None,
+    location: Optional[str] = None,
+    min_followers: int = 10,
+    limit: int = 30
+) -> Dict[str, Any]:
+    """Discover trending developers by language, location, or followers"""
+    try:
+        developers = await github_service.search_developers(
+            language=language,
+            location=location,
+            min_followers=min_followers,
+            limit=limit
+        )
+        
+        return {
+            "success": True,
+            "data": {
+                "developers": developers,
+                "count": len(developers),
+                "filters": {
+                    "language": language,
+                    "location": location,
+                    "min_followers": min_followers
+                }
             }
         }
     except Exception as e:
