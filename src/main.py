@@ -36,3 +36,7 @@ async def analytics_page():
 @app.get("/ai-insights")
 async def ai_insights_page():
     return FileResponse("static/ai-insights.html")
+
+@app.get("/compare")
+async def compare_page():
+    return FileResponse("static/compare.html")

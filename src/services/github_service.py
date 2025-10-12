@@ -176,3 +176,200 @@ class GitHubService:
             'language_distribution': language_stats,
             'recent_activity': events[:30]
         }
+    
+    async def get_repository_details(self, username: str, repo_name: str) -> Dict[str, Any]:
+        """Get detailed repository information"""
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"{self.base_url}/repos/{username}/{repo_name}",
+                headers=self.headers
+            )
+            response.raise_for_status()
+            return response.json()
+    
+    async def get_repository_contributors(self, username: str, repo_name: str, limit: int = 50) -> List[Dict[str, Any]]:
+        """Fetch repository contributors"""
+        contributors = []
+        page = 1
+        per_page = 100
+        
+        async with httpx.AsyncClient() as client:
+            while len(contributors) < limit:
+                try:
+                    response = await client.get(
+                        f"{self.base_url}/repos/{username}/{repo_name}/contributors",
+                        headers=self.headers,
+                        params={"page": page, "per_page": per_page}
+                    )
+                    response.raise_for_status()
+                    page_contributors = response.json()
+                    
+                    if not page_contributors:
+                        break
+                    
+                    contributors.extend(page_contributors)
+                    page += 1
+                    
+                    if len(page_contributors) < per_page:
+                        break
+                except httpx.HTTPStatusError:
+                    break
+        
+        return contributors[:limit]
+    
+    async def get_repository_issues(self, username: str, repo_name: str, state: str = "all", limit: int = 50) -> List[Dict[str, Any]]:
+        """Fetch repository issues"""
+        issues = []
+        page = 1
+        per_page = 100
+        
+        async with httpx.AsyncClient() as client:
+            while len(issues) < limit:
+                try:
+                    response = await client.get(
+                        f"{self.base_url}/repos/{username}/{repo_name}/issues",
+                        headers=self.headers,
+                        params={"page": page, "per_page": per_page, "state": state}
+                    )
+                    response.raise_for_status()
+                    page_issues = response.json()
+                    
+                    if not page_issues:
+                        break
+                    
+                    issues.extend(page_issues)
+                    page += 1
+                    
+                    if len(page_issues) < per_page:
+                        break
+                except httpx.HTTPStatusError:
+                    break
+        
+        return issues[:limit]
+    
+    async def get_repository_pull_requests(self, username: str, repo_name: str, state: str = "all", limit: int = 50) -> List[Dict[str, Any]]:
+        """Fetch repository pull requests"""
+        prs = []
+        page = 1
+        per_page = 100
+        
+        async with httpx.AsyncClient() as client:
+            while len(prs) < limit:
+                try:
+                    response = await client.get(
+                        f"{self.base_url}/repos/{username}/{repo_name}/pulls",
+                        headers=self.headers,
+                        params={"page": page, "per_page": per_page, "state": state}
+                    )
+                    response.raise_for_status()
+                    page_prs = response.json()
+                    
+                    if not page_prs:
+                        break
+                    
+                    prs.extend(page_prs)
+                    page += 1
+                    
+                    if len(page_prs) < per_page:
+                        break
+                except httpx.HTTPStatusError:
+                    break
+        
+        return prs[:limit]
+    
+    async def get_repository_readme(self, username: str, repo_name: str) -> Optional[str]:
+        """Fetch repository README content"""
+        async with httpx.AsyncClient() as client:
+            try:
+                response = await client.get(
+                    f"{self.base_url}/repos/{username}/{repo_name}/readme",
+                    headers=self.headers
+                )
+                response.raise_for_status()
+                readme_data = response.json()
+                
+                import base64
+                content = base64.b64decode(readme_data.get('content', '')).decode('utf-8')
+                return content
+            except:
+                return None
+    
+    async def analyze_repository(self, username: str, repo_name: str) -> Dict[str, Any]:
+        """Comprehensive repository analysis"""
+        import asyncio
+        
+        # Fetch all repository data in parallel
+        repo_task = self.get_repository_details(username, repo_name)
+        languages_task = self.get_repository_languages(username, repo_name)
+        commits_task = self.get_repository_commits(username, repo_name, limit=100)
+        contributors_task = self.get_repository_contributors(username, repo_name, limit=50)
+        issues_task = self.get_repository_issues(username, repo_name, limit=50)
+        prs_task = self.get_repository_pull_requests(username, repo_name, limit=50)
+        readme_task = self.get_repository_readme(username, repo_name)
+        
+        repo, languages, commits, contributors, issues, prs, readme = await asyncio.gather(
+            repo_task, languages_task, commits_task, contributors_task,
+            issues_task, prs_task, readme_task,
+            return_exceptions=True
+        )
+        
+        # Handle potential errors
+        if isinstance(repo, Exception):
+            raise repo
+        if isinstance(languages, Exception):
+            languages = {}
+        if isinstance(commits, Exception):
+            commits = []
+        if isinstance(contributors, Exception):
+            contributors = []
+        if isinstance(issues, Exception):
+            issues = []
+        if isinstance(prs, Exception):
+            prs = []
+        if isinstance(readme, Exception):
+            readme = None
+        
+        # Calculate commit activity timeline
+        commit_dates = {}
+        for commit in commits:
+            if commit.get('commit', {}).get('author', {}).get('date'):
+                date_str = commit['commit']['author']['date'][:10]
+                commit_dates[date_str] = commit_dates.get(date_str, 0) + 1
+        
+        # Contributor statistics
+        total_contributions = sum(c.get('contributions', 0) for c in contributors)
+        
+        # Issue and PR statistics
+        open_issues = [i for i in issues if i.get('state') == 'open']
+        closed_issues = [i for i in issues if i.get('state') == 'closed']
+        open_prs = [pr for pr in prs if pr.get('state') == 'open']
+        closed_prs = [pr for pr in prs if pr.get('state') == 'closed']
+        
+        return {
+            'repository': repo,
+            'languages': languages,
+            'commits': commits,
+            'contributors': contributors,
+            'issues': issues,
+            'pull_requests': prs,
+            'readme': readme,
+            'statistics': {
+                'stars': repo.get('stargazers_count', 0),
+                'forks': repo.get('forks_count', 0),
+                'watchers': repo.get('watchers_count', 0),
+                'open_issues': len(open_issues),
+                'closed_issues': len(closed_issues),
+                'open_prs': len(open_prs),
+                'closed_prs': len(closed_prs),
+                'total_commits': len(commits),
+                'total_contributors': len(contributors),
+                'total_contributions': total_contributions,
+                'size_kb': repo.get('size', 0),
+                'default_branch': repo.get('default_branch', 'main'),
+                'has_wiki': repo.get('has_wiki', False),
+                'has_pages': repo.get('has_pages', False),
+                'has_downloads': repo.get('has_downloads', False),
+            },
+            'commit_timeline': commit_dates,
+            'top_contributors': contributors[:10]
+        }

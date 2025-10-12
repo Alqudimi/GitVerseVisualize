@@ -147,3 +147,81 @@ async def get_ai_code_quality(username: str) -> Dict[str, Any]:
         return {"success": True, "data": insights.model_dump()}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/ai/compare/{username1}/{username2}")
+async def compare_developers(username1: str, username2: str) -> Dict[str, Any]:
+    """Compare two developers with AI-powered insights"""
+    try:
+        import asyncio
+        
+        # Fetch data for both developers in parallel
+        user1_task = github_service.get_user_profile(username1)
+        user1_repos_task = github_service.get_user_repositories(username1)
+        user1_analysis_task = github_service.analyze_user_profile(username1)
+        
+        user2_task = github_service.get_user_profile(username2)
+        user2_repos_task = github_service.get_user_repositories(username2)
+        user2_analysis_task = github_service.analyze_user_profile(username2)
+        
+        user1, user1_repos, user1_analysis, user2, user2_repos, user2_analysis = await asyncio.gather(
+            user1_task, user1_repos_task, user1_analysis_task,
+            user2_task, user2_repos_task, user2_analysis_task
+        )
+        
+        # Generate AI comparison
+        comparison = await gemini_service.compare_developers(
+            user1, user1_repos, user1_analysis['statistics'],
+            user2, user2_repos, user2_analysis['statistics']
+        )
+        
+        # Return combined data
+        return {
+            "success": True,
+            "data": {
+                "developer1": {
+                    "profile": user1,
+                    "statistics": user1_analysis['statistics'],
+                    "top_repos": user1_repos[:5],
+                    "languages": user1_analysis['language_distribution']
+                },
+                "developer2": {
+                    "profile": user2,
+                    "statistics": user2_analysis['statistics'],
+                    "top_repos": user2_repos[:5],
+                    "languages": user2_analysis['language_distribution']
+                },
+                "comparison": comparison.model_dump()
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/repo/{username}/{repo_name}/analyze")
+async def analyze_repository(username: str, repo_name: str) -> Dict[str, Any]:
+    """Get comprehensive repository analysis with AI insights"""
+    try:
+        # Get comprehensive repository data
+        repo_analysis = await github_service.analyze_repository(username, repo_name)
+        
+        # Generate AI insights
+        ai_insights = await gemini_service.analyze_repository_deep(
+            repo_analysis['repository'],
+            repo_analysis['languages'],
+            repo_analysis['commits'],
+            repo_analysis['contributors'],
+            repo_analysis['issues'],
+            repo_analysis['pull_requests'],
+            repo_analysis['readme']
+        )
+        
+        return {
+            "success": True,
+            "data": {
+                **repo_analysis,
+                "ai_insights": ai_insights.model_dump()
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

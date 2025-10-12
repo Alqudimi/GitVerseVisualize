@@ -43,6 +43,31 @@ class CodeQualityInsights(BaseModel):
     best_practices: List[str]
 
 
+class DeveloperComparison(BaseModel):
+    summary: str
+    winner_categories: Dict[str, str]
+    developer1_strengths: List[str]
+    developer2_strengths: List[str]
+    skill_comparison: str
+    activity_comparison: str
+    recommendations: Dict[str, str]
+
+
+class RepositoryInsights(BaseModel):
+    overview: str
+    purpose_analysis: str
+    key_features: List[str]
+    technical_stack: List[str]
+    code_quality_score: int
+    maintainability_score: int
+    community_health_score: int
+    strengths: List[str]
+    improvement_areas: List[str]
+    recommendations: List[str]
+    target_audience: str
+    learning_value: str
+
+
 class GeminiService:
     """Service for AI-powered analysis using Gemini"""
     
@@ -246,4 +271,177 @@ class GeminiService:
                 strengths=[],
                 improvement_areas=[],
                 best_practices=[]
+            )
+    
+    @staticmethod
+    async def compare_developers(
+        user1_data: Dict[str, Any], 
+        user1_repos: List[Dict],
+        user1_stats: Dict[str, Any],
+        user2_data: Dict[str, Any],
+        user2_repos: List[Dict],
+        user2_stats: Dict[str, Any]
+    ) -> DeveloperComparison:
+        """AI-powered comparison of two developers"""
+        try:
+            context = f"""
+            Compare these two GitHub developers and provide detailed insights:
+            
+            Developer 1: {user1_data.get('login', 'N/A')}
+            - Name: {user1_data.get('name', 'N/A')}
+            - Bio: {user1_data.get('bio', 'N/A')}
+            - Public Repos: {user1_data.get('public_repos', 0)}
+            - Followers: {user1_data.get('followers', 0)}
+            - Following: {user1_data.get('following', 0)}
+            - Total Stars: {user1_stats.get('total_stars', 0)}
+            - Total Forks: {user1_stats.get('total_forks', 0)}
+            - Account Age (days): {user1_stats.get('account_age_days', 0)}
+            - Top Repos: {json.dumps([r.get('name') for r in user1_repos[:5]], indent=2)}
+            - Languages: {json.dumps(user1_stats.get('language_distribution', {}), indent=2)}
+            
+            Developer 2: {user2_data.get('login', 'N/A')}
+            - Name: {user2_data.get('name', 'N/A')}
+            - Bio: {user2_data.get('bio', 'N/A')}
+            - Public Repos: {user2_data.get('public_repos', 0)}
+            - Followers: {user2_data.get('followers', 0)}
+            - Following: {user2_data.get('following', 0)}
+            - Total Stars: {user2_stats.get('total_stars', 0)}
+            - Total Forks: {user2_stats.get('total_forks', 0)}
+            - Account Age (days): {user2_stats.get('account_age_days', 0)}
+            - Top Repos: {json.dumps([r.get('name') for r in user2_repos[:5]], indent=2)}
+            - Languages: {json.dumps(user2_stats.get('language_distribution', {}), indent=2)}
+            """
+            
+            system_prompt = """You are an expert at comparing developer profiles. Analyze both developers and provide:
+            1. A comprehensive comparison summary (3-4 sentences)
+            2. Winner categories as a dictionary with keys like "Community", "Activity", "Experience", "Diversity", "Impact" and values being either the username or "Tie"
+            3. Developer 1's unique strengths (3-5 items)
+            4. Developer 2's unique strengths (3-5 items)
+            5. Skill comparison analysis (2-3 sentences comparing their technical skills)
+            6. Activity comparison analysis (2-3 sentences comparing their contribution patterns)
+            7. Recommendations dictionary with keys "developer1" and "developer2" containing specific advice for each
+            
+            Be objective and highlight what makes each developer unique.
+            Respond in JSON format matching the DeveloperComparison schema."""
+            
+            response = await run_in_threadpool(
+                client.models.generate_content,
+                model="gemini-2.5-flash",
+                contents=[types.Content(role="user", parts=[types.Part(text=context)])],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                    response_schema=DeveloperComparison,
+                ),
+            )
+            
+            if response.text:
+                data = json.loads(response.text)
+                return DeveloperComparison(**data)
+            else:
+                raise ValueError("Empty response from Gemini")
+                
+        except Exception as e:
+            logging.error(f"Failed to compare developers: {e}")
+            return DeveloperComparison(
+                summary="Unable to generate comparison at this time.",
+                winner_categories={},
+                developer1_strengths=["Active contributor"],
+                developer2_strengths=["Active contributor"],
+                skill_comparison="Unable to compare skills at this time.",
+                activity_comparison="Unable to compare activity at this time.",
+                recommendations={
+                    "developer1": "Continue building projects",
+                    "developer2": "Continue building projects"
+                }
+            )
+    
+    @staticmethod
+    async def analyze_repository_deep(
+        repo_data: Dict[str, Any],
+        languages: Dict[str, int],
+        commits: List[Dict],
+        contributors: List[Dict],
+        issues: List[Dict],
+        prs: List[Dict],
+        readme: str
+    ) -> RepositoryInsights:
+        """AI-powered deep repository analysis"""
+        try:
+            # Prepare context for Gemini
+            context = f"""
+            Analyze this GitHub repository in depth and provide comprehensive insights:
+            
+            Repository: {repo_data.get('name', 'N/A')}
+            Description: {repo_data.get('description', 'N/A')}
+            Stars: {repo_data.get('stargazers_count', 0)}
+            Forks: {repo_data.get('forks_count', 0)}
+            Watchers: {repo_data.get('watchers_count', 0)}
+            Open Issues: {repo_data.get('open_issues_count', 0)}
+            Created: {repo_data.get('created_at', 'N/A')}
+            Last Updated: {repo_data.get('updated_at', 'N/A')}
+            
+            Languages:
+            {json.dumps(languages, indent=2)}
+            
+            Total Commits: {len(commits)}
+            Total Contributors: {len(contributors)}
+            Top Contributors: {json.dumps([c.get('login') for c in contributors[:5]], indent=2)}
+            
+            Recent Issues: {len([i for i in issues if i.get('state') == 'open'])} open, {len([i for i in issues if i.get('state') == 'closed'])} closed
+            Pull Requests: {len([pr for pr in prs if pr.get('state') == 'open'])} open, {len([pr for pr in prs if pr.get('state') == 'closed'])} closed
+            
+            README Preview:
+            {readme[:1000] if readme else 'No README available'}
+            """
+            
+            system_prompt = """You are an expert code repository analyst. Analyze the repository and provide:
+            1. A comprehensive overview (3-4 sentences about what the repository does)
+            2. Purpose analysis (what problem it solves and why it exists)
+            3. Key features (5-7 main features or capabilities)
+            4. Technical stack (list of technologies, frameworks, languages used)
+            5. Code quality score (1-100, based on commit patterns, documentation, and structure)
+            6. Maintainability score (1-100, based on activity, contributors, and code organization)
+            7. Community health score (1-100, based on issues, PRs, contributors, and responsiveness)
+            8. Strengths (3-5 strong points of this repository)
+            9. Improvement areas (3-5 areas that could be enhanced)
+            10. Recommendations (3-5 specific actionable recommendations for improvement)
+            11. Target audience (who should use this repository)
+            12. Learning value (what developers can learn from this repository)
+            
+            Be specific, insightful, and constructive.
+            Respond in JSON format matching the RepositoryInsights schema."""
+            
+            response = await run_in_threadpool(
+                client.models.generate_content,
+                model="gemini-2.5-flash",
+                contents=[types.Content(role="user", parts=[types.Part(text=context)])],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                    response_schema=RepositoryInsights,
+                ),
+            )
+            
+            if response.text:
+                data = json.loads(response.text)
+                return RepositoryInsights(**data)
+            else:
+                raise ValueError("Empty response from Gemini")
+                
+        except Exception as e:
+            logging.error(f"Failed to analyze repository: {e}")
+            return RepositoryInsights(
+                overview="Unable to generate repository analysis at this time.",
+                purpose_analysis="Analysis unavailable",
+                key_features=[],
+                technical_stack=[],
+                code_quality_score=0,
+                maintainability_score=0,
+                community_health_score=0,
+                strengths=[],
+                improvement_areas=[],
+                recommendations=[],
+                target_audience="General developers",
+                learning_value="Various programming concepts"
             )

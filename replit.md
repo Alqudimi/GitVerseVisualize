@@ -125,6 +125,15 @@ Required environment variables:
 
 ## Recent Changes
 
+- **October 12, 2025**: Developer Comparison Feature
+  - Created new `/compare` page for side-by-side developer comparison
+  - Added AI-powered comparison analysis with Gemini
+  - Implemented parallel data fetching for optimal performance
+  - Added comparison API endpoint: `/api/ai/compare/{username1}/{username2}`
+  - Updated all page navigation to include Compare link
+  - Comparison shows winner categories, unique strengths, skills/activity analysis, and personalized recommendations
+  - Created comprehensive comparison UI with split-screen layout
+
 - **October 12, 2025**: AI Features Enhancement
   - Integrated Google Gemini AI for intelligent insights
   - Added AI Profile Summary with professional assessment

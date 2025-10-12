@@ -233,16 +233,45 @@ You can obtain a free API key from [Google AI Studio](https://aistudio.google.co
 
 ---
 
+### 5. Developer Comparison Tool
+**Endpoint:** `GET /api/ai/compare/{username1}/{username2}`
+
+Compares two GitHub developers side-by-side with AI-powered differential analysis.
+
+**What it provides:**
+- **Comparison Summary**: AI-generated 3-4 sentence overview of how developers compare
+- **Winner Categories**: Categorical winners in areas like Community, Activity, Experience, Diversity, Impact
+- **Unique Strengths**: 3-5 unique strengths identified for each developer
+- **Skills Comparison**: 2-3 sentence analysis of technical skills differences
+- **Activity Comparison**: 2-3 sentence analysis of contribution pattern differences
+- **Personalized Recommendations**: Specific advice for each developer based on the comparison
+
+**How it works:**
+1. Fetches complete profiles, repositories, and statistics for both developers
+2. Aggregates key metrics (stars, forks, followers, languages, activity)
+3. Uses Gemini AI to perform differential analysis
+4. Returns comprehensive comparison with side-by-side data
+
+**Frontend Location:** `/compare` page - Split-screen comparison view
+
+**Data Included for Each Developer:**
+- Profile information (avatar, name, bio)
+- Statistics (repos, followers, stars, account age)
+- Top 5 repositories with star/fork counts
+- Top 5 programming languages
+- Unique strengths identified by AI
+
+---
+
 ## Future Enhancement Ideas
 
 1. **Caching Layer**: Add Redis/memory cache for AI responses
 2. **Real-time Updates**: WebSocket integration for live analysis updates
-3. **Comparison Tool**: Compare two developers side-by-side
-4. **Historical Tracking**: Track skill progression over time
-5. **Team Analysis**: Aggregate insights for organization members
-6. **Export Reports**: Generate PDF/CSV reports of AI insights
-7. **Custom Prompts**: Allow users to ask custom questions about profiles
-8. **Voice Insights**: Audio summary of key findings
+3. **Historical Tracking**: Track skill progression over time
+4. **Team Analysis**: Aggregate insights for organization members
+5. **Export Reports**: Generate PDF/CSV reports of AI insights
+6. **Custom Prompts**: Allow users to ask custom questions about profiles
+7. **Voice Insights**: Audio summary of key findings
 
 ---
 
