@@ -2,7 +2,26 @@
 
 ## Overview
 
-A 3D web application that visualizes GitHub user profiles and repositories using immersive 3D graphics. Users can enter a GitHub username or URL to see their coding activity represented through various 3D visualization modes including galaxy views, network graphs, city skylines, and contribution timelines. The application fetches data from the GitHub API and transforms it into interactive 3D scenes built with React Three Fiber.
+A 3D web application that visualizes GitHub user profiles and repositories using immersive 3D graphics. Users can enter a GitHub username or URL to see their coding activity represented through various 3D visualization modes including galaxy views, network graphs, city skylines, and contribution timelines. The application fetches real data from the GitHub API through an authenticated server and transforms it into interactive 3D scenes built with React Three Fiber.
+
+## Recent Changes (October 2025)
+
+**GitHub API Integration**
+- Implemented server-side GitHub API integration using Replit's GitHub connector for authenticated requests
+- Created server/github.ts with Octokit client that handles token refresh automatically
+- Added 4 RESTful API endpoints:
+  - GET /api/github/user/:username - User profile data
+  - GET /api/github/repos/:username - Repository list (filtered, sorted by stars)
+  - GET /api/github/events/:username - Public activity events
+  - GET /api/github/contributions/:username - Yearly contribution heatmap (365 days)
+- Contributions endpoint fetches up to 1000 events (10 pages) for accurate yearly visualization
+- All endpoints return proper HTTP status codes (404 for not found, 403 for rate limits, 500 for errors)
+
+**Frontend Updates**
+- Updated client GitHub service to use server API instead of direct GitHub calls
+- Integrated React Router (BrowserRouter) for better URL parameter handling
+- Updated ContributionGraph component to use new contributions endpoint
+- Enhanced error handling to display user-friendly messages
 
 ## User Preferences
 

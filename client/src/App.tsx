@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useState, useEffect } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import "@fontsource/inter";
 import GitHubVisualizer from "./components/GitHubVisualizer";
 import GitHubInput from "./components/GitHubInput";
@@ -30,6 +31,7 @@ const controls = [
 ];
 
 function App() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [githubUsernames, setGithubUsernames] = useState<string[]>([]);
   const [showVisualization, setShowVisualization] = useState(false);
   const [comparisonMode, setComparisonMode] = useState(false);
@@ -37,34 +39,35 @@ function App() {
 
   // Load from URL parameters on mount
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const user = params.get('user');
-    const compare = params.get('compare');
+    const user = searchParams.get('user');
+    const compare = searchParams.get('compare');
+    
+    console.log('URL params detected:', { user, compare });
     
     if (user) {
       if (compare) {
+        console.log('Setting comparison mode with users:', [user, compare]);
         setGithubUsernames([user, compare]);
       } else {
+        console.log('Setting single user:', user);
         setGithubUsernames([user]);
       }
       setShowVisualization(true);
     }
-  }, []);
+  }, [searchParams]);
 
   // Update URL when usernames change
   useEffect(() => {
     if (githubUsernames.length > 0 && showVisualization) {
-      const params = new URLSearchParams();
-      params.set('user', githubUsernames[0]);
+      const newParams: Record<string, string> = { user: githubUsernames[0] };
       if (githubUsernames.length > 1) {
-        params.set('compare', githubUsernames[1]);
+        newParams.compare = githubUsernames[1];
       }
-      const newUrl = `${window.location.pathname}?${params.toString()}`;
-      window.history.pushState({}, '', newUrl);
+      setSearchParams(newParams);
     } else if (githubUsernames.length === 0) {
-      window.history.pushState({}, '', window.location.pathname);
+      setSearchParams({});
     }
-  }, [githubUsernames, showVisualization]);
+  }, [githubUsernames, showVisualization, setSearchParams]);
 
   const handleUsernameSubmit = (username: string) => {
     if (comparisonMode && githubUsernames.length < 2) {

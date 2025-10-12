@@ -18,6 +18,10 @@ externalPort = 80
 localPort = 36019
 externalPort = 3000
 
+[[ports]]
+localPort = 44275
+externalPort = 3002
+
 [workflows]
 runButton = "Project"
 
@@ -38,3 +42,7 @@ author = "agent"
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
+
+[agent]
+expertMode = true
+integrations = ["github:1.0.0"]

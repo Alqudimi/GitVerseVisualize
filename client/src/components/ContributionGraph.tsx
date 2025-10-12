@@ -13,45 +13,37 @@ interface ContributionGraphProps {
 export default function ContributionGraph({ position, username }: ContributionGraphProps) {
   const groupRef = useRef<THREE.Group>(null);
 
-  const { data: events } = useQuery({
-    queryKey: ["github-events", username],
-    queryFn: () => githubService.getUserEvents(username),
+  const { data: contributions } = useQuery({
+    queryKey: ["github-contributions", username],
+    queryFn: () => githubService.getContributions(username),
     enabled: !!username,
   });
 
   const contributionData = useMemo(() => {
+    if (!contributions) return [];
+    
     const data = [];
     const today = new Date();
-    const activityMap = new Map<string, number>();
-    
-    if (events) {
-      events.forEach((event: any) => {
-        const eventDate = new Date(event.created_at);
-        const dateKey = eventDate.toISOString().split('T')[0];
-        activityMap.set(dateKey, (activityMap.get(dateKey) || 0) + 1);
-      });
-    }
     
     for (let week = 0; week < 52; week++) {
       for (let day = 0; day < 7; day++) {
         const date = new Date(today.getTime() - (52 - week) * 7 * 24 * 60 * 60 * 1000 - (6 - day) * 24 * 60 * 60 * 1000);
         const dateKey = date.toISOString().split('T')[0];
-        const contributions = activityMap.get(dateKey) || 0;
+        const dayData = contributions.find((c: any) => c.date === dateKey);
         
         data.push({
           date,
-          contributions,
+          contributions: dayData?.count || 0,
           week,
           day,
-          intensity: Math.min(contributions / 5, 1), // Normalize to 0-1, cap at 5+ events
+          intensity: dayData ? dayData.intensity / 4 : 0,
         });
       }
     }
     
     return data;
-  }, [events]);
+  }, [contributions]);
 
-  // Animation
   useFrame((state) => {
     if (groupRef.current) {
       groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.1) * 0.1;
@@ -68,7 +60,6 @@ export default function ContributionGraph({ position, username }: ContributionGr
 
   return (
     <group ref={groupRef} position={position}>
-      {/* Title */}
       <Text
         position={[0, 4, 0]}
         fontSize={0.5}
@@ -80,17 +71,15 @@ export default function ContributionGraph({ position, username }: ContributionGr
         Recent Activity
       </Text>
 
-      {/* Graph base */}
       <mesh position={[0, -0.1, 0]}>
         <boxGeometry args={[15, 0.2, 4]} />
         <meshStandardMaterial color="#0d1117" />
       </mesh>
 
-      {/* Contribution cubes */}
       {contributionData.map((day, index) => {
-        const x = (day.week - 26) * 0.28; // Center around 0
-        const z = (day.day - 3) * 0.5; // Center around 0
-        const height = day.intensity * 2 + 0.1; // Height based on contributions
+        const x = (day.week - 26) * 0.28;
+        const z = (day.day - 3) * 0.5;
+        const height = day.intensity * 2 + 0.1;
         const y = height / 2;
 
         return (
@@ -108,7 +97,6 @@ export default function ContributionGraph({ position, username }: ContributionGr
         );
       })}
 
-      {/* Week labels */}
       {[0, 13, 26, 39, 51].map((week) => (
         <Text
           key={week}
@@ -123,7 +111,6 @@ export default function ContributionGraph({ position, username }: ContributionGr
         </Text>
       ))}
 
-      {/* Day labels */}
       {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, index) => (
         <Text
           key={day}
