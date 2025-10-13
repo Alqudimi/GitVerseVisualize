@@ -15,6 +15,9 @@
                 <div class="flex items-center space-x-3">
                     <i class="fab fa-github text-3xl"></i>
                     <h1 class="text-2xl font-bold">GitHub Analyzer</h1>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
                 <div class="flex space-x-6">
                     <a href="/" class="hover:text-purple-400 transition">Home</a>
@@ -29,9 +32,18 @@
                     <a href="/discover" class="hover:text-purple-400 transition flex items-center">
                         <i class="fas fa-compass mr-1"></i>Discover
                     </a>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
-        </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
     </nav>
 
     <div class="container mx-auto px-4 py-8">
@@ -41,7 +53,10 @@
                 Developer Comparison
             </h2>
             <p class="text-gray-300">Compare two GitHub developers side-by-side with AI-powered insights</p>
-        </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
         <div id="search-form" class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 mb-8 border border-gray-700">
             <div class="grid md:grid-cols-2 gap-4 mb-4">
@@ -49,27 +64,45 @@
                     <label class="block text-sm font-semibold mb-2 text-purple-300">Developer 1</label>
                     <input type="text" id="username1" placeholder="e.g., torvalds" 
                            class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-500">
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold mb-2 text-purple-300">Developer 2</label>
                     <input type="text" id="username2" placeholder="e.g., gaearon" 
                            class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-500">
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
             <button id="compare-btn" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-6 py-3 rounded-lg font-semibold transition">
                 <i class="fas fa-balance-scale mr-2"></i>Compare Developers
             </button>
-        </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
         <div id="loading" class="hidden text-center py-20">
             <i class="fas fa-spinner fa-spin text-6xl text-purple-400 mb-4"></i>
             <p class="text-xl">Analyzing and comparing developers...</p>
-        </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
         <div id="error" class="hidden bg-red-900 bg-opacity-50 border border-red-700 rounded-xl p-6 mb-8">
             <i class="fas fa-exclamation-triangle mr-2"></i>
             <span id="error-message"></span>
-        </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
         <div id="content" class="hidden">
             <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 mb-6 border border-gray-700">
@@ -80,14 +113,32 @@
                 <p class="text-gray-300 mb-4 text-lg" id="comparison-summary"></p>
                 
                 <div class="grid md:grid-cols-5 gap-3 mb-4">
-                    <div id="winner-categories" class="col-span-5 grid md:grid-cols-5 gap-3"></div>
+                    <div id="winner-categories" class="col-span-5 grid md:grid-cols-5 gap-3">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="grid md:grid-cols-2 gap-6">
-                <div id="developer1-card" class="space-y-4"></div>
-                <div id="developer2-card" class="space-y-4"></div>
-            </div>
+                <div id="developer1-card" class="space-y-4">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                <div id="developer2-card" class="space-y-4">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="mt-6 grid md:grid-cols-2 gap-6">
                 <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 border border-gray-700">
@@ -96,6 +147,9 @@
                         Skills Comparison
                     </h3>
                     <p class="text-gray-300" id="skill-comparison"></p>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
                 <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 border border-gray-700">
                     <h3 class="text-xl font-bold mb-4 flex items-center">
@@ -103,8 +157,14 @@
                         Activity Comparison
                     </h3>
                     <p class="text-gray-300" id="activity-comparison"></p>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="mt-6 grid md:grid-cols-2 gap-6">
                 <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 border border-gray-700">
@@ -113,6 +173,9 @@
                         Recommendation for <span id="dev1-name"></span>
                     </h3>
                     <p class="text-gray-300" id="recommendation-dev1"></p>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
                 <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-xl p-6 border border-gray-700">
                     <h3 class="text-xl font-bold mb-4 flex items-center">
@@ -120,10 +183,22 @@
                         Recommendation for <span id="dev2-name"></span>
                     </h3>
                     <p class="text-gray-300" id="recommendation-dev2"></p>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
-        </div>
-    </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                        <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
     <script src="/static/js/compare.js"></script>
 </body>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"="width=device-width, initial-scale=1.0">
+    <title>Issue Health - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-30 backdrop-blur-md border-b border-purple-500 border-opacity-30 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fab fa-github text-3xl text-purple-400"></i>
+                    <span class="text-xl font-bold">GitHub Analyzer</span>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="/" class="hover:text-purple-400 transition"><i class="fas fa-home mr-2"></i>Home</a>
+                    <a href="/profile" class="hover:text-purple-400 transition"><i class="fas fa-user mr-2"></i>Profile</a>
+                    <a href="/repositories" class="hover:text-purple-400 transition"><i class="fas fa-code-branch mr-2"></i>Repositories</a>
+                    <a href="/analytics" class="hover:text-purple-400 transition"><i class="fas fa-chart-line mr-2"></i>Analytics</a>
+                    <a href="/ai-insights" class="hover:text-purple-400 transition"><i class="fas fa-brain mr-2"></i>AI Insights</a>
+                    <a href="/network" class="hover:text-purple-400 transition"><i class="fas fa-project-diagram mr-2"></i>Network</a>
+                    <a href="/heatmap" class="hover:text-purple-400 transition"><i class="fas fa-calendar-alt mr-2"></i>Heatmap</a>
+                    <a href="/issues-health" class="text-purple-400"><i class="fas fa-heartbeat mr-2"></i>Issues</a>
+                    <a href="/compare" class="hover:text-purple-400 transition"><i class="fas fa-balance-scale mr-2"></i>Compare</a>
+                    <a href="/discover" class="hover:text-purple-400 transition"><i class="fas fa-compass mr-2"></i>Discover</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-3 gradient-text">
+                <i class="fas fa-heartbeat mr-3"></i>Issue Health & Support Insights
+            </h1>
+            <p class="text-gray-300 text-lg" id="username-display">Loading issue health data...</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-b-2 border-purple-500"></div>
+            <p class="mt-4 text-gray-300">Analyzing issue management...</p>
+        </div>
+
+        <!-- Content -->
+        <div id="content" class="hidden">
+            <!-- Health Score -->
+            <div class="glass-card p-8 mb-8 text-center">
+                <div class="mb-4">
+                    <div class="text-6xl font-bold gradient-text" id="health-score">0</div>
+                    <div class="text-gray-400 text-sm mt-2">Health Score (0-100)</div>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-4 overflow-hidden">
+                    <div id="health-bar" class="h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-card p-6 text-center">
+                    <div class="text-blue-400 text-4xl mb-2">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="total-issues">0</div>
+                    <div class="text-gray-400 text-sm">Total Issues</div>
+                </div>
+                
+                <div class="glass-card p-6 text-center">
+                    <div class="text-green-400 text-4xl mb-2">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="close-rate">0%</div>
+                    <div class="text-gray-400 text-sm">Close Rate</div>
+                </div>
+                
+                <div class="glass-card p-6 text-center">
+                    <div class="text-yellow-400 text-4xl mb-2">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="response-time">N/A</div>
+                    <div class="text-gray-400 text-sm">Median Response</div>
+                </div>
+                
+                <div class="glass-card p-6 text-center">
+                    <div class="text-red-400 text-4xl mb-2">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="text-3xl font-bold" id="stale-count">0</div>
+                    <div class="text-gray-400 text-sm">Stale Issues</div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="glass-card p-6 mb-8">
+                <h2 class="text-2xl font-bold mb-6">
+                    <i class="fas fa-brain mr-2 text-purple-400"></i>
+                    AI-Powered Insights
+                </h2>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-purple-300 mb-3">
+                            <i class="fas fa-heartbeat mr-2"></i>Health Assessment
+                        </h3>
+                        <p class="text-gray-300" id="ai-health-assessment"></p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-purple-300 mb-3">
+                            <i class="fas fa-comments mr-2"></i>Response Quality
+                        </h3>
+                        <p class="text-gray-300" id="ai-response-quality"></p>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-purple-300">
+                            <i class="fas fa-list-check mr-2"></i>Triage Priorities
+                        </h3>
+                        <span id="urgency-badge" class="px-3 py-1 rounded-full text-sm font-semibold"></span>
+                    </div>
+                    <ul id="triage-priorities" class="space-y-2"></ul>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-green-300 mb-3">
+                            <i class="fas fa-star mr-2"></i>Strengths
+                        </h3>
+                        <ul id="ai-strengths" class="space-y-1"></ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-yellow-300 mb-3">
+                            <i class="fas fa-arrow-up mr-2"></i>Improvement Areas
+                        </h3>
+                        <ul id="ai-improvement-areas" class="space-y-1"></ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-blue-300 mb-3">
+                            <i class="fas fa-lightbulb mr-2"></i>Best Practices
+                        </h3>
+                        <ul id="ai-best-practices" class="space-y-1"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Repository Breakdown -->
+            <div class="glass-card p-6 mb-8">
+                <h2 class="text-2xl font-bold mb-6">
+                    <i class="fas fa-folder mr-2 text-purple-400"></i>
+                    Repository Breakdown
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="pb-3 pr-4">Repository</th>
+                                <th class="pb-3 pr-4 text-center">Open</th>
+                                <th class="pb-3 pr-4 text-center">Closed</th>
+                                <th class="pb-3 pr-4 text-center">Stale</th>
+                                <th class="pb-3 pr-4 text-center">Close Rate</th>
+                                <th class="pb-3 pr-4 text-center">Avg Response</th>
+                            </tr>
+                        </thead>
+                        <tbody id="repo-breakdown">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-chart-bar mr-2 text-purple-400"></i>
+                        Issue Distribution
+                    </h3>
+                    <canvas id="issue-distribution-chart"></canvas>
+                </div>
+                
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-chart-pie mr-2 text-purple-400"></i>
+                        Issue Status
+                    </h3>
+                    <canvas id="issue-status-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Issues -->
+            <div class="glass-card p-6">
+                <h2 class="text-2xl font-bold mb-6">
+                    <i class="fas fa-history mr-2 text-purple-400"></i>
+                    Recent Issues
+                </h2>
+                <div id="recent-issues" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="error" class="hidden text-center py-20">
+            <i class="fas fa-exclamation-circle text-6xl text-red-500 mb-4"></i>
+            <p class="text-xl mb-2">Unable to load issue health data</p>
+            <p class="text-gray-400" id="error-message"></p>
+        </div>
+    </div>
+
+    <script src="/static/js/issues-health.js"></script>
+</body>
+</html>

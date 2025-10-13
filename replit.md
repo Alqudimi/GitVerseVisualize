@@ -125,6 +125,33 @@ Required environment variables:
 
 ## Recent Changes
 
+- **October 13, 2025**: Project Health & Delivery Analytics
+  - **Issue Health & Support Insights**: Repository issue management analysis
+    - Created `/issues-health` page with comprehensive issue health analysis
+    - Calculates health score (0-100) based on close rate, stale issues, and response time
+    - Displays issue backlog metrics: total, open, closed, stale (>90 days)
+    - Shows median response time and triage statistics
+    - AI-powered insights: health assessment, response quality, triage priorities
+    - Visualizations: health score progress bar, issue distribution chart, status chart
+    - Repository breakdown table with per-repo metrics
+    - API endpoint: `/api/issues/health/{username}`
+    - Analyzes up to 15 repositories with issue timeline tracking
+  
+  - **Release Cadence & Delivery Dashboard**: Shipping discipline and release pattern analysis
+    - Built `/release-cadence` page for release management insights
+    - Calculates cadence score (0-100) based on release coverage, consistency, dormancy
+    - Displays release metrics: total releases, release percentage, average interval
+    - Shows commit velocity and identifies dormant repositories (>180 days inactive)
+    - AI-powered insights: cadence assessment, delivery discipline, maturity level
+    - Visualizations: cadence progress bar, release distribution chart, repo status chart
+    - Repository activity table with release intervals and status indicators
+    - Dedicated dormant repos section with warnings
+    - API endpoint: `/api/releases/cadence/{username}`
+    - Analyzes releases, tags, and commit patterns
+  
+  - Updated NEW_FUNCTIONS.md with comprehensive documentation
+  - Added "Issues" and "Releases" navigation links across all pages
+
 - **October 12, 2025**: Advanced Analytics - PR Analytics, Org Analytics, Tech Trends & Achievements
   - **Pull Request Analytics**: Comprehensive PR pattern analysis with AI insights
     - Created `/pr-analytics` page with detailed PR metrics and collaboration quality

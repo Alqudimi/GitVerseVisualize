@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Release Cadence - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-indigo-900 to-gray-900 min-h-screen text-white">
+    <nav class="bg-black bg-opacity-30 backdrop-blur-md border-b border-indigo-500 border-opacity-30 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fab fa-github text-3xl text-indigo-400"></i>
+                    <span class="text-xl font-bold">GitHub Analyzer</span>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="/" class="hover:text-indigo-400 transition"><i class="fas fa-home mr-2"></i>Home</a>
+                    <a href="/profile" class="hover:text-indigo-400 transition"><i class="fas fa-user mr-2"></i>Profile</a>
+                    <a href="/repositories" class="hover:text-indigo-400 transition"><i class="fas fa-code-branch mr-2"></i>Repositories</a>
+                    <a href="/analytics" class="hover:text-indigo-400 transition"><i class="fas fa-chart-line mr-2"></i>Analytics</a>
+                    <a href="/ai-insights" class="hover:text-indigo-400 transition"><i class="fas fa-brain mr-2"></i>AI Insights</a>
+                    <a href="/network" class="hover:text-indigo-400 transition"><i class="fas fa-project-diagram mr-2"></i>Network</a>
+                    <a href="/issues-health" class="hover:text-indigo-400 transition"><i class="fas fa-heartbeat mr-2"></i>Issues</a>
+                    <a href="/release-cadence" class="text-indigo-400"><i class="fas fa-rocket mr-2"></i>Releases</a>
+                    <a href="/compare" class="hover:text-indigo-400 transition"><i class="fas fa-balance-scale mr-2"></i>Compare</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-3 gradient-text">
+                <i class="fas fa-rocket mr-3"></i>Release Cadence & Delivery Dashboard
+            </h1>
+            <p class="text-gray-300 text-lg" id="username-display">Loading release cadence data...</p>
+        </div>
+
+        <div id="loading" class="text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-b-2 border-indigo-500"></div>
+            <p class="mt-4 text-gray-300">Analyzing release patterns...</p>
+        </div>
+
+        <div id="content" class="hidden">
+            <div class="glass-card p-8 mb-8 text-center">
+                <div class="mb-4">
+                    <div class="text-6xl font-bold gradient-text" id="cadence-score">0</div>
+                    <div class="text-gray-400 text-sm mt-2">Cadence Score (0-100)</div>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-4 overflow-hidden">
+                    <div id="cadence-bar" class="h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-card p-6 text-center">
+                    <div class="text-blue-400 text-4xl mb-2"><i class="fas fa-tags"></i></div>
+                    <div class="text-3xl font-bold" id="total-releases">0</div>
+                    <div class="text-gray-400 text-sm">Total Releases</div>
+                </div>
+                <div class="glass-card p-6 text-center">
+                    <div class="text-green-400 text-4xl mb-2"><i class="fas fa-percentage"></i></div>
+                    <div class="text-3xl font-bold" id="release-percentage">0%</div>
+                    <div class="text-gray-400 text-sm">Repos with Releases</div>
+                </div>
+                <div class="glass-card p-6 text-center">
+                    <div class="text-yellow-400 text-4xl mb-2"><i class="fas fa-calendar-day"></i></div>
+                    <div class="text-3xl font-bold" id="avg-interval">N/A</div>
+                    <div class="text-gray-400 text-sm">Avg Interval (days)</div>
+                </div>
+                <div class="glass-card p-6 text-center">
+                    <div class="text-red-400 text-4xl mb-2"><i class="fas fa-moon"></i></div>
+                    <div class="text-3xl font-bold" id="dormant-count">0</div>
+                    <div class="text-gray-400 text-sm">Dormant Repos</div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 mb-8">
+                <h2 class="text-2xl font-bold mb-6">
+                    <i class="fas fa-brain mr-2 text-indigo-400"></i>AI-Powered Insights
+                </h2>
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-indigo-300 mb-3">
+                            <i class="fas fa-tachometer-alt mr-2"></i>Cadence Assessment
+                        </h3>
+                        <p class="text-gray-300" id="ai-cadence-assessment"></p>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-indigo-300 mb-3">
+                            <i class="fas fa-shipping-fast mr-2"></i>Delivery Discipline
+                        </h3>
+                        <p class="text-gray-300" id="ai-delivery-discipline"></p>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-indigo-300">
+                            <i class="fas fa-list-check mr-2"></i>Release Recommendations
+                        </h3>
+                        <span id="maturity-badge" class="px-3 py-1 rounded-full text-sm font-semibold"></span>
+                    </div>
+                    <ul id="release-recommendations" class="space-y-2"></ul>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-green-300 mb-3">
+                            <i class="fas fa-star mr-2"></i>Strengths
+                        </h3>
+                        <ul id="ai-strengths" class="space-y-1"></ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-yellow-300 mb-3">
+                            <i class="fas fa-arrow-up mr-2"></i>Improvement Areas
+                        </h3>
+                        <ul id="ai-improvement-areas" class="space-y-1"></ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-blue-300 mb-3">
+                            <i class="fas fa-lightbulb mr-2"></i>Best Practices
+                        </h3>
+                        <ul id="ai-best-practices" class="space-y-1"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 mb-8">
+                <h2 class="text-2xl font-bold mb-6">
+                    <i class="fas fa-folder mr-2 text-indigo-400"></i>Repository Release Activity
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="pb-3 pr-4">Repository</th>
+                                <th class="pb-3 pr-4 text-center">Releases</th>
+                                <th class="pb-3 pr-4 text-center">Avg Interval</th>
+                                <th class="pb-3 pr-4 text-center">Days Since Last</th>
+                                <th class="pb-3 pr-4 text-center">Commit Velocity</th>
+                                <th class="pb-3 pr-4 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="repo-breakdown"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-chart-bar mr-2 text-indigo-400"></i>Release Distribution
+                    </h3>
+                    <canvas id="release-distribution-chart"></canvas>
+                </div>
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-bold mb-4">
+                        <i class="fas fa-chart-pie mr-2 text-indigo-400"></i>Repository Status
+                    </h3>
+                    <canvas id="repo-status-chart"></canvas>
+                </div>
+            </div>
+
+            <div id="dormant-section" class="glass-card p-6 hidden">
+                <h2 class="text-2xl font-bold mb-6">
+                    <i class="fas fa-moon mr-2 text-red-400"></i>Dormant Repositories
+                </h2>
+                <div id="dormant-repos" class="grid md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+        <div id="error" class="hidden text-center py-20">
+            <i class="fas fa-exclamation-circle text-6xl text-red-500 mb-4"></i>
+            <p class="text-xl mb-2">Unable to load release cadence data</p>
+            <p class="text-gray-400" id="error-message"></p>
+        </div>
+    </div>
+
+    <script src="/static/js/release-cadence.js"></script>
+</body>
+</html>

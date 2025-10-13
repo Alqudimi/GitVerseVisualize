@@ -388,3 +388,53 @@ async def get_achievements(username: str) -> Dict[str, Any]:
         return {"success": True, "data": achievements}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/issues/health/{username}")
+async def get_issue_health(username: str) -> Dict[str, Any]:
+    """Get issue health and support responsiveness analysis"""
+    try:
+        # Get issue health data from GitHub
+        issue_data = await github_service.analyze_issue_health(username)
+        
+        # Generate AI insights
+        ai_insights = await gemini_service.analyze_issue_health(
+            issue_data['summary'],
+            issue_data['repository_breakdown'],
+            issue_data['recent_issues']
+        )
+        
+        return {
+            "success": True,
+            "data": {
+                **issue_data,
+                "ai_insights": ai_insights.model_dump()
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/releases/cadence/{username}")
+async def get_release_cadence(username: str) -> Dict[str, Any]:
+    """Get release cadence and delivery discipline analysis"""
+    try:
+        # Get release cadence data from GitHub
+        release_data = await github_service.analyze_release_cadence(username)
+        
+        # Generate AI insights
+        ai_insights = await gemini_service.analyze_release_cadence(
+            release_data['summary'],
+            release_data['repository_breakdown'],
+            release_data['dormant_repos']
+        )
+        
+        return {
+            "success": True,
+            "data": {
+                **release_data,
+                "ai_insights": ai_insights.model_dump()
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

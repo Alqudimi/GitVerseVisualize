@@ -10,7 +10,10 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="min-h-screen text-white">
-    <div class="gradient-bg"></div>
+    <div class="gradient-bg">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
     
     <nav class="nav-bar">
         <div class="container mx-auto px-6">
@@ -18,6 +21,9 @@
                 <div class="flex items-center space-x-2">
                     <i class="fab fa-github text-3xl"></i>
                     <span class="text-xl font-bold">GitHub Analyzer</span>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
                 <div class="hidden md:flex space-x-6">
                     <a href="/" class="hover:text-purple-400 transition"><i class="fas fa-home mr-2"></i>Home</a>
@@ -28,16 +34,31 @@
                     <a href="/network" class="hover:text-purple-400 transition"><i class="fas fa-project-diagram mr-2"></i>Network</a>
                     <a href="/compare" class="hover:text-purple-400 transition"><i class="fas fa-balance-scale mr-2"></i>Compare</a>
                     <a href="/discover" class="hover:text-purple-400 transition"><i class="fas fa-compass mr-2"></i>Discover</a>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
-        </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
     </nav>
 
     <main class="container mx-auto px-6 py-8 relative z-10">
         <div id="loading" class="text-center py-20">
-            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500"></div>
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
             <p class="mt-4 text-xl">Loading repository analysis...</p>
-        </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
         <div id="error" class="hidden text-center py-20">
             <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4"></i>
@@ -45,14 +66,20 @@
             <a href="/repositories" class="mt-6 inline-block px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition">
                 <i class="fas fa-arrow-left mr-2"></i>Back to Repositories
             </a>
-        </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
         <div id="content" class="hidden">
             <div class="mb-8">
                 <a href="/repositories" class="text-purple-400 hover:text-purple-300 transition">
                     <i class="fas fa-arrow-left mr-2"></i>Back to Repositories
                 </a>
-            </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="glass-card p-8 mb-8">
                 <div class="flex items-start justify-between">
@@ -62,73 +89,142 @@
                             <div>
                                 <h1 class="text-3xl font-bold mb-2" id="repo-title"></h1>
                                 <p class="text-gray-400" id="repo-description"></p>
-                            </div>
-                        </div>
+                                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                         <div class="flex flex-wrap gap-4 mt-4">
                             <div class="stat-badge">
                                 <i class="fas fa-star text-yellow-400"></i>
                                 <span id="stars">0</span> Stars
-                            </div>
+                                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                             <div class="stat-badge">
                                 <i class="fas fa-code-branch text-blue-400"></i>
                                 <span id="forks">0</span> Forks
-                            </div>
+                                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                             <div class="stat-badge">
                                 <i class="fas fa-eye text-green-400"></i>
                                 <span id="watchers">0</span> Watchers
-                            </div>
+                                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                             <div class="stat-badge">
                                 <i class="fas fa-exclamation-circle text-red-400"></i>
                                 <span id="issues">0</span> Issues
-                            </div>
-                        </div>
-                    </div>
+                                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                        <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                     <a id="github-link" href="#" target="_blank" class="ml-4 px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-lg transition">
                         <i class="fab fa-github mr-2"></i>View on GitHub
                     </a>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="grid md:grid-cols-3 gap-6 mb-8">
                 <div class="glass-card p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-xl font-semibold">Code Quality</h3>
                         <i class="fas fa-code text-2xl text-blue-400"></i>
-                    </div>
+                                        <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                     <div class="score-circle mb-2">
-                        <div class="score-value" id="quality-score">0</div>
+                        <div class="score-value" id="quality-score">0                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                         <svg class="score-ring">
                             <circle id="quality-ring" cx="50%" cy="50%" r="45%" />
                         </svg>
-                    </div>
+                                        <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
 
                 <div class="glass-card p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-xl font-semibold">Maintainability</h3>
                         <i class="fas fa-tools text-2xl text-green-400"></i>
-                    </div>
+                                        <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                     <div class="score-circle mb-2">
-                        <div class="score-value" id="maintainability-score">0</div>
+                        <div class="score-value" id="maintainability-score">0                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                         <svg class="score-ring">
                             <circle id="maintainability-ring" cx="50%" cy="50%" r="45%" />
                         </svg>
-                    </div>
+                                        <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
 
                 <div class="glass-card p-6">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-xl font-semibold">Community Health</h3>
                         <i class="fas fa-users text-2xl text-purple-400"></i>
-                    </div>
+                                        <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                     <div class="score-circle mb-2">
-                        <div class="score-value" id="community-score">0</div>
+                        <div class="score-value" id="community-score">0                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
                         <svg class="score-ring">
                             <circle id="community-ring" cx="50%" cy="50%" r="45%" />
                         </svg>
-                    </div>
+                                        <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="glass-card p-8 mb-8">
                 <h2 class="text-2xl font-bold mb-6 flex items-center">
@@ -139,8 +235,14 @@
                 <div class="border-t border-gray-700 pt-6">
                     <h3 class="text-xl font-semibold mb-4">Purpose & Value</h3>
                     <p class="text-gray-300 leading-relaxed" id="ai-purpose"></p>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="grid md:grid-cols-2 gap-6 mb-8">
                 <div class="glass-card p-6">
@@ -148,7 +250,13 @@
                         <i class="fas fa-layer-group text-purple-400 mr-3"></i>
                         Technical Stack
                     </h3>
-                    <div id="tech-stack" class="space-y-2"></div>
+                    <div id="tech-stack" class="space-y-2">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
 
                 <div class="glass-card p-6">
@@ -156,9 +264,18 @@
                         <i class="fas fa-star text-yellow-400 mr-3"></i>
                         Key Features
                     </h3>
-                    <div id="key-features" class="space-y-2"></div>
+                    <div id="key-features" class="space-y-2">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="grid md:grid-cols-2 gap-6 mb-8">
                 <div class="glass-card p-6">
@@ -167,6 +284,9 @@
                         Languages
                     </h3>
                     <canvas id="languageChart"></canvas>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
 
                 <div class="glass-card p-6">
@@ -174,9 +294,18 @@
                         <i class="fas fa-users text-green-400 mr-3"></i>
                         Top Contributors
                     </h3>
-                    <div id="contributors" class="space-y-3"></div>
+                    <div id="contributors" class="space-y-3">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="grid md:grid-cols-2 gap-6 mb-8">
                 <div class="glass-card p-6">
@@ -185,6 +314,9 @@
                         Strengths
                     </h3>
                     <ul id="strengths" class="space-y-2"></ul>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
 
                 <div class="glass-card p-6">
@@ -193,16 +325,28 @@
                         Improvement Areas
                     </h3>
                     <ul id="improvements" class="space-y-2"></ul>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="glass-card p-8 mb-8">
                 <h2 class="text-2xl font-bold mb-6 flex items-center">
                     <i class="fas fa-tasks text-blue-400 mr-3"></i>
                     Recommendations
                 </h2>
-                <div id="recommendations" class="space-y-3"></div>
-            </div>
+                <div id="recommendations" class="space-y-3">                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
 
             <div class="grid md:grid-cols-2 gap-6">
                 <div class="glass-card p-6">
@@ -211,6 +355,9 @@
                         Target Audience
                     </h3>
                     <p class="text-gray-300" id="target-audience"></p>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
 
                 <div class="glass-card p-6">
@@ -219,9 +366,18 @@
                         Learning Value
                     </h3>
                     <p class="text-gray-300" id="learning-value"></p>
+                                    <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
                 </div>
-            </div>
-        </div>
+                                <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
+                            <a href="/issues-health" class="hover:text-purple-400 transition flex items-center">
+                        <i class="fas fa-heartbeat mr-1"></i>Issues
+                    </a>
+                </div>
     </main>
 
     <script src="/static/js/repository-detail.js"></script>

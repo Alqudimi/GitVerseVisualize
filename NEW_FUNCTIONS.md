@@ -415,13 +415,139 @@ Gamification system that recognizes developer accomplishments and milestones.
 
 ---
 
+## 5. Issue Health & Support Insights
+
+### Overview
+Analyzes issue management and support responsiveness across a developer's repositories. Provides insights into issue backlog health, response times, and identifies triage priorities.
+
+**Added**: October 13, 2025
+
+### Access
+- **Route**: `/issues-health`
+- **API Endpoint**: `GET /api/issues/health/{username}`
+- **Navigation**: Click "Issues" icon in main navigation
+
+### Features
+
+#### Key Metrics
+- **Health Score (0-100)**: Composite score based on close rate, stale percentage, and response time
+- **Total Issues**: Aggregate count across analyzed repositories
+- **Close Rate**: Percentage of closed vs total issues
+- **Median Response Time**: Median time to first response in hours
+- **Stale Issues**: Count and percentage of issues open >90 days
+
+#### AI-Powered Analysis
+- **Health Assessment**: Overall evaluation of issue management health
+- **Response Quality**: Analysis of response time and engagement patterns
+- **Triage Priorities**: 3-5 specific action items prioritized by urgency
+- **Strengths**: Positive aspects of issue management
+- **Improvement Areas**: Areas needing attention
+- **Best Practices**: Actionable recommendations
+- **Urgency Level**: Overall urgency rating (Low/Moderate/High/Critical)
+
+#### Data Collection
+- Analyzes up to 15 non-forked repositories with active issues
+- Samples up to 100 issues per repository
+- Fetches issue timelines for response time calculation
+- Filters out pull requests (GitHub API returns PRs in issues endpoint)
+
+### Technical Implementation
+
+#### Backend
+- **GitHub Service**: `analyze_issue_health()` method
+  - Calculates stale issues (>90 days old)
+  - Fetches issue timelines for response time analysis
+  - Returns structured data with summary and breakdown
+  
+- **Gemini AI Service**: `analyze_issue_health()` method
+  - Pydantic model: `IssueHealthInsights`
+  - AI-powered triage and recommendations
+  - Urgency assessment
+
+#### Frontend
+- **HTML**: `static/issues-health.html`
+- **JavaScript**: `static/js/issues-health.js`
+- **Features**:
+  - Health score progress bar with color coding
+  - Issue distribution and status charts (Chart.js)
+  - Repository breakdown table
+  - AI insights display
+  - Recent issues list with labels
+
+---
+
+## 6. Release Cadence & Delivery Dashboard
+
+### Overview
+Analyzes release patterns and delivery discipline across a developer's repositories. Tracks release frequency, identifies dormant projects, and provides recommendations for better release management.
+
+**Added**: October 13, 2025
+
+### Access
+- **Route**: `/release-cadence`
+- **API Endpoint**: `GET /api/releases/cadence/{username}`
+- **Navigation**: Click "Releases" icon in main navigation
+
+### Features
+
+#### Key Metrics
+- **Cadence Score (0-100)**: Composite score based on release coverage, consistency, and dormancy
+- **Total Releases**: Aggregate count across all repositories
+- **Release Percentage**: Percentage of repos with at least one release
+- **Average Release Interval**: Median days between releases
+- **Commit Velocity**: Average commits per day across repositories
+- **Dormant Repos**: Count of repositories inactive >180 days
+
+#### AI-Powered Analysis
+- **Cadence Assessment**: Overall evaluation of release patterns
+- **Delivery Discipline**: Analysis of shipping consistency
+- **Release Recommendations**: 3-5 specific actionable items
+- **Strengths**: Positive aspects of release management
+- **Improvement Areas**: Areas needing attention
+- **Best Practices**: Recommendations for better release discipline
+- **Maturity Level**: Release maturity (Emerging/Developing/Mature/Optimized)
+
+#### Data Collection
+- Analyzes up to 20 non-forked repositories
+- Fetches releases and tags for comprehensive coverage
+- Samples up to 50 commits per repo for velocity calculation
+- Identifies dormant repositories (>180 days inactive)
+
+### Technical Implementation
+
+#### Backend
+- **GitHub Service**: `analyze_release_cadence()` method
+  - Fetches releases and tags as fallback
+  - Calculates release intervals and velocity
+  - Identifies dormant repositories
+  - Returns structured data with summary and breakdown
+  
+- **Gemini AI Service**: `analyze_release_cadence()` method
+  - Pydantic model: `ReleaseCadenceInsights`
+  - Maturity assessment and recommendations
+  - Delivery discipline evaluation
+
+#### Frontend
+- **HTML**: `static/release-cadence.html`
+- **JavaScript**: `static/js/release-cadence.js`
+- **Features**:
+  - Cadence score progress bar with color coding
+  - Release distribution and repo status charts (Chart.js)
+  - Repository activity table with status indicators
+  - AI insights with maturity badges
+  - Dedicated dormant repositories section
+
+---
+
 ## Conclusion
 
-These four new features significantly enhance the GitHub Profile Analyzer:
+These six features significantly enhance the GitHub Profile Analyzer:
 
 1. **Pull Request Analytics** provides deep insights into collaboration quality
 2. **Organization Analytics** enables team performance evaluation
 3. **Technology Trends Tracker** visualizes skill evolution over time
 4. **Achievement System** gamifies developer progress and milestones
+5. **Issue Health & Support Insights** tracks issue management and support responsiveness
+6. **Release Cadence & Delivery Dashboard** analyzes shipping discipline and release patterns
 
-Together, they create a comprehensive platform for developer analysis, team evaluation, and professional growth tracking.
+Together, they create a comprehensive platform for developer analysis, team evaluation, professional growth tracking, project health monitoring, and delivery excellence.

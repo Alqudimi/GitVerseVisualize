@@ -1,4 +1,5 @@
 import httpx
+import logging
 from typing import Dict, List, Optional, Any
 from datetime import datetime, timedelta
 import os
@@ -892,4 +893,279 @@ class GitHubService:
             'statistics': stats,
             'achievement_count': len(achievements),
             'level': 'Bronze' if len(achievements) < 3 else ('Silver' if len(achievements) < 5 else 'Gold')
+        }
+    
+    async def analyze_issue_health(self, username: str) -> Dict[str, Any]:
+        """Analyze issue health and support responsiveness across user's repositories"""
+        import asyncio
+        import statistics
+        
+        # Get user repos
+        repos = await self.get_user_repositories(username)
+        
+        # Filter non-forked repos with at least one issue
+        active_repos = [r for r in repos if not r.get('fork', False) and r.get('open_issues_count', 0) > 0][:15]
+        
+        all_issues = []
+        repo_issue_data = []
+        
+        # Fetch issues from top repositories
+        for repo in active_repos:
+            try:
+                issues = await self.get_repository_issues(username, repo['name'], state="all", limit=100)
+                
+                # Filter out pull requests (GitHub API returns PRs in issues endpoint)
+                actual_issues = [i for i in issues if not i.get('pull_request')]
+                
+                if actual_issues:
+                    open_issues = [i for i in actual_issues if i.get('state') == 'open']
+                    closed_issues = [i for i in actual_issues if i.get('state') == 'closed']
+                    
+                    # Calculate stale issues (open for more than 90 days)
+                    stale_count = 0
+                    now = datetime.now()
+                    for issue in open_issues:
+                        created_at = datetime.strptime(issue['created_at'], '%Y-%m-%dT%H:%M:%SZ')
+                        age_days = (now - created_at).days
+                        if age_days > 90:
+                            stale_count += 1
+                    
+                    # Calculate median response time for closed issues
+                    response_times = []
+                    for issue in closed_issues[:20]:  # Sample recent closed issues
+                        try:
+                            # Get issue timeline to find first response
+                            async with httpx.AsyncClient() as client:
+                                timeline_response = await client.get(
+                                    f"{self.base_url}/repos/{username}/{repo['name']}/issues/{issue['number']}/timeline",
+                                    headers={**self.headers, "Accept": "application/vnd.github.mockingbird-preview+json"}
+                                )
+                                if timeline_response.status_code == 200:
+                                    timeline = timeline_response.json()
+                                    
+                                    created_at = datetime.strptime(issue['created_at'], '%Y-%m-%dT%H:%M:%SZ')
+                                    
+                                    # Find first comment or labeled event (first response)
+                                    for event in timeline:
+                                        if event.get('event') in ['commented', 'labeled', 'assigned']:
+                                            event_time = datetime.strptime(event['created_at'], '%Y-%m-%dT%H:%M:%SZ')
+                                            response_time_hours = (event_time - created_at).total_seconds() / 3600
+                                            response_times.append(response_time_hours)
+                                            break
+                        except:
+                            pass
+                    
+                    repo_issue_data.append({
+                        'repo_name': repo['name'],
+                        'repo_stars': repo.get('stargazers_count', 0),
+                        'total_issues': len(actual_issues),
+                        'open_issues': len(open_issues),
+                        'closed_issues': len(closed_issues),
+                        'stale_issues': stale_count,
+                        'avg_response_time_hours': statistics.median(response_times) if response_times else None,
+                        'issue_close_rate': (len(closed_issues) / len(actual_issues) * 100) if actual_issues else 0
+                    })
+                    
+                    all_issues.extend(actual_issues)
+                    
+            except Exception as e:
+                logging.error(f"Error fetching issues for {repo['name']}: {e}")
+                continue
+        
+        # Calculate overall statistics
+        total_open = sum(r['open_issues'] for r in repo_issue_data)
+        total_closed = sum(r['closed_issues'] for r in repo_issue_data)
+        total_stale = sum(r['stale_issues'] for r in repo_issue_data)
+        
+        response_times = [r['avg_response_time_hours'] for r in repo_issue_data if r['avg_response_time_hours'] is not None]
+        median_response_hours = statistics.median(response_times) if response_times else None
+        
+        close_rates = [r['issue_close_rate'] for r in repo_issue_data if r['issue_close_rate'] > 0]
+        avg_close_rate = statistics.mean(close_rates) if close_rates else 0
+        
+        # Calculate health score (0-100)
+        health_score = 0
+        if total_open + total_closed > 0:
+            # 40 points for close rate
+            health_score += min(40, avg_close_rate * 0.4)
+            
+            # 30 points for low stale percentage
+            stale_percentage = (total_stale / total_open * 100) if total_open > 0 else 0
+            health_score += max(0, 30 - (stale_percentage * 0.3))
+            
+            # 30 points for fast response time
+            if median_response_hours is not None:
+                if median_response_hours < 24:
+                    health_score += 30
+                elif median_response_hours < 72:
+                    health_score += 20
+                elif median_response_hours < 168:
+                    health_score += 10
+        
+        return {
+            'summary': {
+                'total_issues': len(all_issues),
+                'total_open': total_open,
+                'total_closed': total_closed,
+                'total_stale': total_stale,
+                'stale_percentage': round((total_stale / total_open * 100) if total_open > 0 else 0, 1),
+                'avg_close_rate': round(avg_close_rate, 1),
+                'median_response_hours': round(median_response_hours, 1) if median_response_hours else None,
+                'health_score': round(health_score, 0),
+                'analyzed_repos': len(repo_issue_data)
+            },
+            'repository_breakdown': sorted(repo_issue_data, key=lambda x: x['open_issues'], reverse=True),
+            'recent_issues': sorted(all_issues, key=lambda x: x['created_at'], reverse=True)[:30]
+        }
+    
+    async def analyze_release_cadence(self, username: str) -> Dict[str, Any]:
+        """Analyze release cadence and delivery patterns across user's repositories"""
+        import statistics
+        
+        # Get user repos
+        repos = await self.get_user_repositories(username)
+        
+        # Filter non-forked repos
+        owned_repos = [r for r in repos if not r.get('fork', False)][:20]
+        
+        repo_release_data = []
+        all_releases = []
+        dormant_repos = []
+        
+        for repo in owned_repos:
+            try:
+                # Fetch releases
+                async with httpx.AsyncClient() as client:
+                    response = await client.get(
+                        f"{self.base_url}/repos/{username}/{repo['name']}/releases",
+                        headers=self.headers,
+                        params={"per_page": 100}
+                    )
+                    releases = response.json() if response.status_code == 200 else []
+                    
+                    # Fetch tags as fallback
+                    tag_response = await client.get(
+                        f"{self.base_url}/repos/{username}/{repo['name']}/tags",
+                        headers=self.headers,
+                        params={"per_page": 100}
+                    )
+                    tags = tag_response.json() if tag_response.status_code == 200 else []
+                
+                # Get commits for lead time calculation
+                commits = await self.get_repository_commits(username, repo['name'], limit=50)
+                
+                # Calculate metrics
+                release_count = len(releases)
+                tag_count = len(tags)
+                total_releases = max(release_count, tag_count)
+                
+                if releases:
+                    # Calculate time between releases
+                    release_dates = [datetime.strptime(r['published_at'] or r['created_at'], '%Y-%m-%dT%H:%M:%SZ') for r in releases if r.get('published_at') or r.get('created_at')]
+                    release_dates.sort()
+                    
+                    intervals = []
+                    for i in range(1, len(release_dates)):
+                        interval_days = (release_dates[i] - release_dates[i-1]).days
+                        intervals.append(interval_days)
+                    
+                    avg_interval = statistics.mean(intervals) if intervals else None
+                    latest_release_date = release_dates[-1] if release_dates else None
+                    days_since_release = (datetime.now() - latest_release_date).days if latest_release_date else None
+                else:
+                    avg_interval = None
+                    latest_release_date = None
+                    days_since_release = None
+                
+                # Calculate commit velocity
+                if commits:
+                    recent_commit_dates = [datetime.strptime(c['commit']['author']['date'], '%Y-%m-%dT%H:%M:%SZ') for c in commits if c.get('commit', {}).get('author', {}).get('date')]
+                    if recent_commit_dates:
+                        recent_commit_dates.sort()
+                        days_span = (recent_commit_dates[-1] - recent_commit_dates[0]).days
+                        commit_velocity = len(recent_commit_dates) / max(days_span, 1)
+                    else:
+                        commit_velocity = 0
+                else:
+                    commit_velocity = 0
+                
+                # Check if repo is dormant (no activity in 180 days)
+                last_updated = datetime.strptime(repo['updated_at'], '%Y-%m-%dT%H:%M:%SZ')
+                days_inactive = (datetime.now() - last_updated).days
+                is_dormant = days_inactive > 180
+                
+                if is_dormant:
+                    dormant_repos.append({
+                        'repo_name': repo['name'],
+                        'days_inactive': days_inactive,
+                        'stars': repo.get('stargazers_count', 0)
+                    })
+                
+                repo_data = {
+                    'repo_name': repo['name'],
+                    'repo_stars': repo.get('stargazers_count', 0),
+                    'release_count': total_releases,
+                    'avg_release_interval_days': round(avg_interval, 1) if avg_interval else None,
+                    'days_since_last_release': days_since_release,
+                    'commit_velocity': round(commit_velocity, 2),
+                    'is_dormant': is_dormant,
+                    'last_updated': repo['updated_at']
+                }
+                
+                repo_release_data.append(repo_data)
+                all_releases.extend(releases)
+                
+            except Exception as e:
+                logging.error(f"Error fetching releases for {repo['name']}: {e}")
+                continue
+        
+        # Calculate overall statistics
+        total_releases_count = sum(r['release_count'] for r in repo_release_data)
+        repos_with_releases = [r for r in repo_release_data if r['release_count'] > 0]
+        
+        avg_intervals = [r['avg_release_interval_days'] for r in repos_with_releases if r['avg_release_interval_days'] is not None]
+        overall_avg_interval = statistics.median(avg_intervals) if avg_intervals else None
+        
+        days_since_last = [r['days_since_last_release'] for r in repos_with_releases if r['days_since_last_release'] is not None]
+        median_days_since_last = statistics.median(days_since_last) if days_since_last else None
+        
+        velocities = [r['commit_velocity'] for r in repo_release_data if r['commit_velocity'] > 0]
+        avg_commit_velocity = statistics.mean(velocities) if velocities else 0
+        
+        # Calculate cadence health score (0-100)
+        cadence_score = 0
+        
+        # 40 points for having releases
+        if len(repos_with_releases) > 0:
+            release_percentage = len(repos_with_releases) / len(repo_release_data) * 100
+            cadence_score += min(40, release_percentage * 0.4)
+        
+        # 30 points for consistent release intervals (30-90 days ideal)
+        if overall_avg_interval:
+            if 30 <= overall_avg_interval <= 90:
+                cadence_score += 30
+            elif 15 <= overall_avg_interval < 30 or 90 < overall_avg_interval <= 180:
+                cadence_score += 20
+            elif overall_avg_interval < 15 or overall_avg_interval > 180:
+                cadence_score += 10
+        
+        # 30 points for low dormant repo percentage
+        dormant_percentage = (len(dormant_repos) / len(repo_release_data) * 100) if repo_release_data else 0
+        cadence_score += max(0, 30 - (dormant_percentage * 0.3))
+        
+        return {
+            'summary': {
+                'total_releases': total_releases_count,
+                'repos_with_releases': len(repos_with_releases),
+                'total_repos_analyzed': len(repo_release_data),
+                'release_percentage': round((len(repos_with_releases) / len(repo_release_data) * 100) if repo_release_data else 0, 1),
+                'avg_release_interval_days': round(overall_avg_interval, 1) if overall_avg_interval else None,
+                'median_days_since_last_release': round(median_days_since_last, 1) if median_days_since_last else None,
+                'avg_commit_velocity': round(avg_commit_velocity, 2),
+                'dormant_repos_count': len(dormant_repos),
+                'cadence_score': round(cadence_score, 0)
+            },
+            'repository_breakdown': sorted(repo_release_data, key=lambda x: x['release_count'], reverse=True),
+            'dormant_repos': sorted(dormant_repos, key=lambda x: x['days_inactive'], reverse=True),
+            'recent_releases': sorted(all_releases, key=lambda x: x.get('published_at') or x.get('created_at'), reverse=True)[:20]
         }

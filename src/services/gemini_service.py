@@ -98,6 +98,26 @@ class OrganizationInsights(BaseModel):
     recommended_practices: List[str]
 
 
+class IssueHealthInsights(BaseModel):
+    health_assessment: str
+    response_quality: str
+    triage_priorities: List[str]
+    strengths: List[str]
+    improvement_areas: List[str]
+    best_practices: List[str]
+    urgency_level: str
+
+
+class ReleaseCadenceInsights(BaseModel):
+    cadence_assessment: str
+    delivery_discipline: str
+    release_recommendations: List[str]
+    strengths: List[str]
+    improvement_areas: List[str]
+    best_practices: List[str]
+    maturity_level: str
+
+
 class GeminiService:
     """Service for AI-powered analysis using Gemini"""
     
@@ -683,4 +703,130 @@ class GeminiService:
                 technology_focus=[],
                 growth_opportunities=[],
                 recommended_practices=[]
+            )
+    
+    @staticmethod
+    async def analyze_issue_health(issue_summary: Dict[str, Any], repo_breakdown: List[Dict], recent_issues: List[Dict]) -> IssueHealthInsights:
+        """AI-powered analysis of issue health and support responsiveness"""
+        try:
+            context = f"""
+            Analyze this developer's issue management and support responsiveness:
+            
+            Overall Summary:
+            - Total Issues: {issue_summary.get('total_issues', 0)}
+            - Open: {issue_summary.get('total_open', 0)}
+            - Closed: {issue_summary.get('total_closed', 0)}
+            - Stale (>90 days): {issue_summary.get('total_stale', 0)} ({issue_summary.get('stale_percentage', 0)}%)
+            - Average Close Rate: {issue_summary.get('avg_close_rate', 0)}%
+            - Median Response Time: {issue_summary.get('median_response_hours', 'N/A')} hours
+            - Health Score: {issue_summary.get('health_score', 0)}/100
+            
+            Repository Breakdown (Top repos by open issues):
+            {json.dumps(repo_breakdown[:10], indent=2)}
+            
+            Recent Issues Sample:
+            {json.dumps(recent_issues[:10], indent=2)}
+            """
+            
+            system_prompt = """You are an issue management and support quality expert. Analyze the issue data and provide:
+            1. Health Assessment: 2-3 sentence overall assessment of issue management health
+            2. Response Quality: 2-3 sentence evaluation of response time and engagement quality
+            3. Triage Priorities: 3-5 specific action items to prioritize (e.g., "Address 15 stale issues in repo X", "Improve response time for bug reports")
+            4. Strengths: 3-5 positive aspects of their issue management
+            5. Improvement Areas: 3-5 areas that need attention
+            6. Best Practices: 3-5 specific recommendations for better issue hygiene
+            7. Urgency Level: Overall urgency ("Low", "Moderate", "High", "Critical") based on backlog health
+            
+            Respond in JSON format matching the IssueHealthInsights schema."""
+            
+            response = await run_in_threadpool(
+                client.models.generate_content,
+                model="gemini-2.5-flash",
+                contents=[types.Content(role="user", parts=[types.Part(text=context)])],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                    response_schema=IssueHealthInsights,
+                ),
+            )
+            
+            if response.text:
+                data = json.loads(response.text)
+                return IssueHealthInsights(**data)
+            else:
+                raise ValueError("Empty response from Gemini")
+                
+        except Exception as e:
+            logging.error(f"Failed to analyze issue health: {e}")
+            return IssueHealthInsights(
+                health_assessment="Unable to analyze issue health at this time.",
+                response_quality="Data unavailable",
+                triage_priorities=[],
+                strengths=[],
+                improvement_areas=[],
+                best_practices=[],
+                urgency_level="Unknown"
+            )
+    
+    @staticmethod
+    async def analyze_release_cadence(release_summary: Dict[str, Any], repo_breakdown: List[Dict], dormant_repos: List[Dict]) -> ReleaseCadenceInsights:
+        """AI-powered analysis of release cadence and delivery discipline"""
+        try:
+            context = f"""
+            Analyze this developer's release cadence and delivery discipline:
+            
+            Overall Summary:
+            - Total Releases: {release_summary.get('total_releases', 0)}
+            - Repos with Releases: {release_summary.get('repos_with_releases', 0)} / {release_summary.get('total_repos_analyzed', 0)} ({release_summary.get('release_percentage', 0)}%)
+            - Average Release Interval: {release_summary.get('avg_release_interval_days', 'N/A')} days
+            - Median Days Since Last Release: {release_summary.get('median_days_since_last_release', 'N/A')} days
+            - Average Commit Velocity: {release_summary.get('avg_commit_velocity', 0)} commits/day
+            - Dormant Repos: {release_summary.get('dormant_repos_count', 0)}
+            - Cadence Score: {release_summary.get('cadence_score', 0)}/100
+            
+            Repository Breakdown (Top repos by release count):
+            {json.dumps(repo_breakdown[:10], indent=2)}
+            
+            Dormant Repositories (inactive >180 days):
+            {json.dumps(dormant_repos, indent=2)}
+            """
+            
+            system_prompt = """You are a software delivery and release management expert. Analyze the release data and provide:
+            1. Cadence Assessment: 2-3 sentence overall assessment of release cadence and shipping discipline
+            2. Delivery Discipline: 2-3 sentence evaluation of release consistency and frequency
+            3. Release Recommendations: 3-5 specific actionable recommendations (e.g., "Establish release schedule for top 3 repos", "Revive or archive dormant projects")
+            4. Strengths: 3-5 positive aspects of their release management
+            5. Improvement Areas: 3-5 areas that need attention
+            6. Best Practices: 3-5 specific recommendations for better release discipline
+            7. Maturity Level: Overall release maturity ("Emerging", "Developing", "Mature", "Optimized") based on cadence and consistency
+            
+            Respond in JSON format matching the ReleaseCadenceInsights schema."""
+            
+            response = await run_in_threadpool(
+                client.models.generate_content,
+                model="gemini-2.5-flash",
+                contents=[types.Content(role="user", parts=[types.Part(text=context)])],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                    response_schema=ReleaseCadenceInsights,
+                ),
+            )
+            
+            if response.text:
+                data = json.loads(response.text)
+                return ReleaseCadenceInsights(**data)
+            else:
+                raise ValueError("Empty response from Gemini")
+                
+        except Exception as e:
+            logging.error(f"Failed to analyze release cadence: {e}")
+            return ReleaseCadenceInsights(
+                cadence_assessment="Unable to analyze release cadence at this time.",
+                delivery_discipline="Data unavailable",
+                release_recommendations=[],
+                strengths=[],
+                improvement_areas=[],
+                best_practices=[],
+                maturity_level="Unknown"
             )
