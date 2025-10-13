@@ -1,139 +1,224 @@
 # 🚀 GitHub Profile Analyzer
 
-A beautiful, comprehensive web application that analyzes GitHub profiles and provides detailed insights, analytics, and stunning visualizations.
+**Author:** Abdulaziz Alqudimi
+
+A comprehensive web application that analyzes GitHub profiles with AI-powered insights, beautiful visualizations, and detailed analytics.
 
 ![GitHub Analyzer](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Gemini AI](https://img.shields.io/badge/Gemini_AI-8E75B2?style=for-the-badge&logo=google&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 
 ## ✨ Features
 
+### 🤖 AI-Powered Insights (Powered by Google Gemini)
+- **Developer Profile Summary** - AI-generated professional summary and strengths
+- **Skills Analysis** - Automated skill assessment and proficiency levels
+- **Repository Recommendations** - Personalized project suggestions
+- **Code Quality Insights** - AI analysis of coding practices and patterns
+- **Developer Comparison** - Side-by-side AI-powered developer analysis
+- **Repository Deep Dive** - Comprehensive AI analysis of repositories
+- **Learning Path Generation** - Personalized career development roadmap
+- **PR Analytics Insights** - Collaboration patterns and best practices
+- **Organization Analysis** - Team dynamics and technology focus
+- **Issue Health Assessment** - Repository maintenance quality
+- **Release Cadence Analysis** - Delivery discipline and maturity
+
 ### 🔍 Comprehensive Profile Analysis
-- Complete user profile information with bio, location, company, and social links
-- Follower and following statistics
+- Complete user profile with bio, location, company, and social links
+- Follower and following statistics with engagement metrics
 - Account age and creation date tracking
-- Total repositories, stars, and gists count
+- Total repositories, stars, forks, and gists count
+- Language distribution and expertise areas
+- Contribution patterns and activity heatmaps
 
-### 📊 Repository Insights
-- View all public repositories with detailed statistics
-- Search and filter repositories by name or language
+### 📊 Advanced Analytics
+- **Activity Heatmap** - Visual contribution calendar
+- **Network Analysis** - Follower/following network visualization
+- **PR Analytics** - Pull request patterns and collaboration metrics
+- **Organization Analytics** - Team and organization insights
+- **Release Cadence** - Deployment frequency and patterns
+- **Issue Health** - Issue management and response quality
+- **Tech Achievements** - Milestone tracking and badges
+
+### 📈 Repository Insights
+- Comprehensive repository listing with search and filters
 - Sort by stars, forks, name, or last update
-- Repository language distribution charts
-- Stars, forks, and watchers metrics for each repo
+- Language distribution charts
+- Commit history and contributor analysis
+- Repository health and maintenance metrics
+- Deep-dive repository analysis with AI insights
 
-### 📈 Analytics & Visualizations
-- **Activity Distribution Charts** - Track contribution patterns over time
-- **Event Types Breakdown** - Pie chart showing different event types
-- **Hourly Activity Timeline** - See when you're most active
-- **Language Distribution** - Doughnut chart of programming languages used
-- **Recent Events Feed** - Chronological list of recent activities
-
-### 🎨 Beautiful UI/UX
-- Responsive design that works on all devices
-- Dark theme with gradient backgrounds
-- Smooth animations and transitions
-- Icon-rich interface with Font Awesome
-- Navigation between multiple pages
+### 🎨 Modern UI/UX
+- **Responsive Side Navigation** - Mobile-friendly collapsible menu
+- **Dark Theme** - Beautiful gradient backgrounds
+- **Smooth Animations** - Polished transitions and effects
+- **Icon-Rich Interface** - Font Awesome integration
+- **Multi-Page Architecture** - Organized navigation structure
+- **Mobile-First Design** - Works seamlessly on all devices
 
 ## 🏗️ Architecture
 
 ### Backend (FastAPI)
 ```
 src/
-├── main.py              # FastAPI application entry point
-├── config.py            # Application settings
+├── main.py                    # FastAPI application entry point
+├── config.py                  # Application settings
 ├── routes/
-│   └── api.py          # RESTful API endpoints
+│   └── api.py                # RESTful API endpoints
 └── services/
-    └── github_service.py # GitHub API interaction layer
+    ├── github_service.py     # GitHub API interaction layer
+    └── gemini_service.py     # AI-powered analysis with Google Gemini
 ```
 
 ### Frontend (Multi-page)
 ```
 static/
-├── index.html           # Home/Search page
-├── profile.html         # User profile overview
-├── repositories.html    # Repository analysis
-├── analytics.html       # Activity analytics
+├── index.html                # Home/Search page
+├── profile.html              # User profile overview
+├── repositories.html         # Repository analysis
+├── analytics.html            # Activity analytics
+├── ai-insights.html          # AI-powered insights
+├── compare.html              # Developer comparison
+├── discover.html             # Repository discovery
+├── network.html              # Network visualization
+├── heatmap.html              # Contribution heatmap
+├── learning-path.html        # Personalized learning roadmap
+├── pr-analytics.html         # Pull request analytics
+├── org-analytics.html        # Organization insights
+├── release-cadence.html      # Release patterns
+├── issues-health.html        # Issue management health
+├── repository-detail.html    # Deep repository analysis
+├── tech-achievements.html    # Achievement tracking
 ├── css/
-│   └── styles.css      # Custom styles
+│   └── styles.css           # Custom styles and animations
 └── js/
-    ├── main.js         # Home page logic
-    ├── profile.js      # Profile page logic
-    ├── repositories.js # Repositories page logic
-    └── analytics.js    # Analytics page logic
+    ├── navigation.js        # Shared navigation functionality
+    ├── main.js              # Home page logic
+    ├── profile.js           # Profile page logic
+    ├── repositories.js      # Repositories page logic
+    ├── analytics.js         # Analytics page logic
+    ├── ai-insights.js       # AI insights page logic
+    ├── compare.js           # Comparison page logic
+    ├── discover.js          # Discovery page logic
+    ├── network.js           # Network visualization logic
+    ├── heatmap.js           # Heatmap visualization logic
+    ├── learning-path.js     # Learning path logic
+    ├── pr-analytics.js      # PR analytics logic
+    ├── org-analytics.js     # Organization analytics logic
+    ├── release-cadence.js   # Release analytics logic
+    └── issues-health.js     # Issue health logic
 ```
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 - Python 3.11+
-- GitHub account (optional: GitHub token for higher API rate limits)
+- Google Gemini API Key ([Get it here](https://aistudio.google.com/apikey))
+- Docker (optional, for containerized deployment)
 
 ### Installation
 
-The application is already configured and ready to run!
+#### Option 1: Local Development (uv)
 
-1. **Start the server** (already running):
+1. **Clone the repository**
    ```bash
-   uvicorn src.main:app --host 0.0.0.0 --port 5000
+   git clone <repository-url>
+   cd github-profile-analyzer
    ```
 
-2. **Open your browser** and navigate to the application
+2. **Install dependencies using uv**
+   ```bash
+   uv sync
+   ```
 
-3. **Enter a GitHub username** in any of these formats:
-   - Just the username: `Alqudimi`
-   - Full URL: `https://github.com/Alqudimi`
-   - With @ symbol: `@Alqudimi`
+3. **Set up environment variables**
+   ```bash
+   cp .env.example .env
+   # Edit .env and add your GEMINI_API_KEY
+   ```
 
-4. **Explore the analysis**:
-   - Quick statistics preview on home page
-   - Click "View Full Analysis" for detailed insights
-   - Navigate between Profile, Repositories, and Analytics pages
+4. **Start the server**
+   ```bash
+   uv run uvicorn src.main:app --host 0.0.0.0 --port 5000
+   ```
+
+#### Option 2: Docker
+
+1. **Build and run with Docker Compose**
+   ```bash
+   docker-compose up -d
+   ```
+
+2. **Access the application**
+   ```
+   http://localhost:5000
+   ```
+
+### Usage
+
+1. **Search for a GitHub Profile**
+   - Enter any GitHub username on the home page
+   - Accepts usernames, URLs, or @mentions
+   - View quick statistics preview
+
+2. **Explore AI Insights**
+   - Navigate to "AI Insights" for AI-powered analysis
+   - Get personalized recommendations
+   - View skill assessments and growth areas
+
+3. **Compare Developers**
+   - Go to "Compare" page
+   - Enter two GitHub usernames
+   - Get AI-powered side-by-side comparison
+
+4. **Analyze Repositories**
+   - Browse all repositories with advanced filters
+   - Click on any repo for deep-dive AI analysis
+   - View code quality, maintainability, and community health scores
+
+5. **Track Learning Progress**
+   - Visit "Learning Path" for personalized roadmap
+   - Get phase-by-phase learning recommendations
+   - Track your development journey
 
 ## 📡 API Endpoints
 
+### User Endpoints
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/user/{username}` | GET | Get basic user profile |
 | `/api/user/{username}/analyze` | GET | Get comprehensive analysis |
 | `/api/user/{username}/repositories` | GET | Get all repositories |
 | `/api/user/{username}/events` | GET | Get recent events |
+| `/api/user/{username}/languages` | GET | Get language statistics |
+| `/api/user/{username}/commits` | GET | Get commit history |
+
+### AI Insights Endpoints
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/ai/profile-summary` | POST | Generate AI profile summary |
+| `/api/ai/skills-analysis` | POST | Analyze developer skills |
+| `/api/ai/recommendations` | POST | Get repository recommendations |
+| `/api/ai/code-quality` | POST | Analyze code quality |
+| `/api/ai/compare` | POST | Compare two developers |
+| `/api/ai/repository-insights` | POST | Deep repository analysis |
+| `/api/ai/learning-path` | POST | Generate learning path |
+
+### Repository Endpoints
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/repo/{username}/{repo}` | GET | Get repository details |
 | `/api/repo/{username}/{repo}/languages` | GET | Get repository languages |
 | `/api/repo/{username}/{repo}/commits` | GET | Get repository commits |
-
-## 🎯 How to Use
-
-1. **Search for a Profile**
-   - Enter any GitHub username on the home page
-   - The app accepts usernames, URLs, or @mentions
-   - View quick statistics preview
-
-2. **Profile Overview**
-   - See complete user information
-   - View follower/following stats
-   - Check language distribution chart
-   - See recent activity feed
-
-3. **Repository Analysis**
-   - Browse all repositories
-   - Search by name or description
-   - Filter by programming language
-   - Sort by stars, forks, or update date
-   - View repository statistics charts
-
-4. **Analytics Dashboard**
-   - Track recent commits, PRs, and issues
-   - View activity distribution over time
-   - See event types breakdown
-   - Analyze hourly activity patterns
-   - Browse recent events chronologically
+| `/api/repo/{username}/{repo}/contributors` | GET | Get repository contributors |
 
 ## 🔧 Technology Stack
 
 **Backend:**
 - FastAPI - Modern, fast web framework
+- Google Gemini API - AI-powered insights
 - httpx - Async HTTP client for GitHub API
 - Pydantic - Data validation
 - Uvicorn - ASGI server
@@ -145,48 +230,113 @@ The application is already configured and ready to run!
 - Chart.js - Beautiful data visualizations
 - Font Awesome - Icon library
 
-**API:**
+**APIs:**
 - GitHub REST API v3
+- Google Gemini AI API
 
-## 🌟 Features Highlights
+## 🌟 Key Features
 
+- ✅ **AI-Powered Analysis** - Google Gemini integration for intelligent insights
+- ✅ **Side Navigation Menu** - Mobile-friendly responsive navigation
 - ✅ **Multi-page Architecture** - Organized, maintainable code structure
-- ✅ **Real-time Data** - Fetches live data from GitHub API
-- ✅ **Smart Caching** - Stores data in localStorage for performance
-- ✅ **Responsive Design** - Works on desktop, tablet, and mobile
-- ✅ **Interactive Charts** - Visual representation of data with Chart.js
-- ✅ **URL Support** - Accepts GitHub URLs, not just usernames
-- ✅ **Error Handling** - Graceful error messages and fallbacks
-- ✅ **Clean Architecture** - Separation of concerns with services layer
+- ✅ **Real-time Data** - Live data from GitHub API
+- ✅ **Smart Caching** - localStorage for performance
+- ✅ **Responsive Design** - Works on all devices
+- ✅ **Interactive Charts** - Visual data representation
+- ✅ **Developer Comparison** - Side-by-side analysis
+- ✅ **Learning Paths** - Personalized career guidance
+- ✅ **Clean Architecture** - Separation of concerns
+
+## 🔐 Environment Variables
+
+Create a `.env` file based on `.env.example`:
+
+```env
+# Google Gemini API Key (Required for AI features)
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# Optional: GitHub Personal Access Token (for higher rate limits)
+GITHUB_TOKEN=your_github_token_here
+```
+
+## 🐳 Docker Deployment
+
+The application includes Docker support for easy deployment:
+
+```bash
+# Build the image
+docker build -t github-analyzer .
+
+# Run the container
+docker run -p 5000:5000 -e GEMINI_API_KEY=your_key github-analyzer
+
+# Or use docker-compose
+docker-compose up -d
+```
 
 ## 📝 Development Notes
 
-- The application caches analyzed data in browser localStorage for better performance
-- GitHub API has rate limits (60 requests/hour without token, 5000 with token)
-- For production use, consider adding a GitHub personal access token
-- The app uses GitHub REST API v3 for all data fetching
+- GitHub API rate limits: 60 requests/hour (unauthenticated), 5000/hour (with token)
+- Gemini API has usage quotas - check Google AI Studio for limits
+- Application caches data in browser localStorage
+- AI features require valid GEMINI_API_KEY
+- For production, use environment-specific configuration
 
-## 🚢 Deployment
+## 🚢 Deployment Options
 
-The application is configured for deployment with:
-- **Deployment Type**: Autoscale (serverless)
-- **Run Command**: `uvicorn src.main:app --host 0.0.0.0 --port 5000`
-- **Port**: 5000
+### Cloud Platforms
+- Deploy to any cloud platform (AWS, GCP, Azure, DigitalOcean, etc.)
+- Supports autoscale and serverless deployment
+- Configure with environment variables
 
-You can deploy this application directly from the Replit interface!
+### Traditional Hosting
+```bash
+# Using Gunicorn (production)
+gunicorn -w 4 -k uvicorn.workers.UvicornWorker src.main:app --bind 0.0.0.0:5000
+
+# Using Uvicorn (development)
+uvicorn src.main:app --host 0.0.0.0 --port 5000 --reload
+```
+
+### Docker
+```bash
+docker-compose up -d
+```
+
+## 📊 Project Statistics
+
+- **16 Pages** - Comprehensive multi-page application
+- **15+ AI Features** - Powered by Google Gemini
+- **30+ API Endpoints** - RESTful API architecture
+- **Responsive** - Mobile-first design approach
+- **Modern Stack** - Latest web technologies
+
+## 🤝 Contributing
+
+Contributions are welcome! The codebase is structured for easy expansion:
+
+1. **Add new API endpoints** in `src/routes/api.py`
+2. **Add GitHub service methods** in `src/services/github_service.py`
+3. **Add AI features** in `src/services/gemini_service.py`
+4. **Create new pages** in `static/` directory
+5. **Add visualizations** using Chart.js
 
 ## 📄 License
 
 This project is open source and available for educational and personal use.
 
-## 🤝 Contributing
+## 🙏 Acknowledgments
 
-The codebase is structured for easy expansion:
-- Add new API endpoints in `src/routes/api.py`
-- Add new GitHub service methods in `src/services/github_service.py`
-- Create new pages in `static/` directory
-- Add visualizations using Chart.js
+- GitHub API for developer data
+- Google Gemini for AI-powered insights
+- Tailwind CSS for styling
+- Chart.js for visualizations
+- Font Awesome for icons
+
+## 👨‍💻 Author
+
+**Abdulaziz Alqudimi**
 
 ---
 
-**Built with ❤️ using FastAPI and modern web technologies**
+**Built with ❤️ using FastAPI, Google Gemini AI, and modern web technologies**

@@ -8,6 +8,16 @@ github_service = GitHubService()
 gemini_service = GeminiService()
 
 
+@router.get("/health")
+async def health_check() -> Dict[str, Any]:
+    """Health check endpoint for monitoring"""
+    return {
+        "status": "healthy",
+        "service": "GitHub Profile Analyzer",
+        "version": "1.0.0"
+    }
+
+
 @router.get("/user/{username}")
 async def get_user_profile(username: str) -> Dict[str, Any]:
     """Get basic user profile"""

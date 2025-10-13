@@ -10,10 +10,93 @@
     <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen text-white">
+    <!-- Mobile Menu Button -->
+    <button id="menuToggle" class="fixed top-4 left-4 z-50 md:hidden bg-purple-600 p-3 rounded-lg shadow-lg hover:bg-purple-700 transition">
+        <i class="fas fa-bars text-xl"></i>
+    </button>
+
+    <!-- Side Navigation -->
+    <nav id="sideNav" class="fixed top-0 left-0 h-full w-64 bg-gray-900 bg-opacity-95 backdrop-blur-md shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out z-40 overflow-y-auto">
+        <div class="p-6">
+            <div class="flex items-center space-x-3 mb-8 mt-12 md:mt-0">
+                <i class="fab fa-github text-3xl text-purple-400"></i>
+                <span class="text-xl font-bold">GitHub Analyzer</span>
+            </div>
+            
+            <div class="space-y-2">
+                <a href="/" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Home</span>
+                </a>
+                <a href="/profile" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-user w-5"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="/repositories" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-folder w-5"></i>
+                    <span>Repositories</span>
+                </a>
+                <a href="/analytics" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="/ai-insights" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-brain w-5"></i>
+                    <span>AI Insights</span>
+                </a>
+                <a href="/network" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-project-diagram w-5"></i>
+                    <span>Network</span>
+                </a>
+                <a href="/compare" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-balance-scale w-5"></i>
+                    <span>Compare</span>
+                </a>
+                <a href="/discover" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-compass w-5"></i>
+                    <span>Discover</span>
+                </a>
+                <a href="/learning-path" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-graduation-cap w-5"></i>
+                    <span>Learning Path</span>
+                </a>
+                <a href="/pr-analytics" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-code-branch w-5"></i>
+                    <span>PR Analytics</span>
+                </a>
+                <a href="/org-analytics" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-building w-5"></i>
+                    <span>Org Analytics</span>
+                </a>
+                <a href="/release-cadence" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-rocket w-5"></i>
+                    <span>Releases</span>
+                </a>
+                <a href="/issues-health" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-heartbeat w-5"></i>
+                    <span>Issues</span>
+                </a>
+                <a href="/heatmap" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-fire w-5"></i>
+                    <span>Heatmap</span>
+                </a>
+                <a href="/repository-detail" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-info-circle w-5"></i>
+                    <span>Repo Details</span>
+                </a>
+                <a href="/tech-achievements" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-purple-600 hover:bg-opacity-50 transition">
+                    <i class="fas fa-trophy w-5"></i>
+                    <span>Achievements</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+
     <nav class="bg-gray-800 bg-opacity-50 backdrop-blur-md shadow-lg sticky top-0 z-50">
         <div class="container mx-auto px-6 py-4">
             <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-2">
+                <div class="flex items-center space-x-2 md:ml-0 ml-12">
                     <i class="fab fa-github text-3xl"></i>
                     <span class="text-2xl font-bold">GitHub Analyzer</span>
                 </div>
@@ -60,19 +143,19 @@
                         <p id="username" class="text-xl text-purple-400 mb-4"></p>
                         <p id="bio" class="text-gray-300 mb-4"></p>
                         <div class="flex flex-wrap gap-4 justify-center md:justify-start">
-                            <div class="flex items-center space-x-2">
+                            <div class="flex items-center space-x-2 md:ml-0 ml-12">
                                 <i class="fas fa-map-marker-alt text-gray-400"></i>
                                 <span id="location"></span>
                             </div>
-                            <div class="flex items-center space-x-2">
+                            <div class="flex items-center space-x-2 md:ml-0 ml-12">
                                 <i class="fas fa-building text-gray-400"></i>
                                 <span id="company"></span>
                             </div>
-                            <div class="flex items-center space-x-2">
+                            <div class="flex items-center space-x-2 md:ml-0 ml-12">
                                 <i class="fas fa-link text-gray-400"></i>
                                 <a id="blog" href="" target="_blank" class="text-purple-400 hover:underline"></a>
                             </div>
-                            <div class="flex items-center space-x-2">
+                            <div class="flex items-center space-x-2 md:ml-0 ml-12">
                                 <i class="fab fa-twitter text-gray-400"></i>
                                 <span id="twitter"></span>
                             </div>
@@ -158,5 +241,6 @@
     </main>
 
     <script src="/static/js/profile.js"></script>
+    <script src="/static/js/navigation.js"></script>
 </body>
 </html>

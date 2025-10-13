@@ -661,7 +661,7 @@ class GeminiService:
             {json.dumps(dict(sorted(languages.items(), key=lambda x: x[1], reverse=True)[:5]), indent=2)}
             
             Team Members (sample):
-            {json.dumps([{'login': m.get('login'), 'name': m.get('name'), 'bio': m.get('bio')[:100] if m.get('bio') else None} for m in members[:5]], indent=2)}
+            {json.dumps([{'login': m.get('login'), 'name': m.get('name'), 'bio': m.get('bio', '')[:100] if m.get('bio') else None} for m in members[:5]], indent=2)}
             """
             
             system_prompt = """You are an expert in organizational analysis and team dynamics.
