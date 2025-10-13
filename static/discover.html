@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Developers - GitHub Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="min-h-screen text-white">
+    <div class="gradient-bg"></div>
+    
+    <nav class="nav-bar">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fab fa-github text-3xl"></i>
+                    <span class="text-xl font-bold">GitHub Analyzer</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="/" class="hover:text-purple-400 transition"><i class="fas fa-home mr-2"></i>Home</a>
+                    <a href="/profile" class="hover:text-purple-400 transition"><i class="fas fa-user mr-2"></i>Profile</a>
+                    <a href="/repositories" class="hover:text-purple-400 transition"><i class="fas fa-code-branch mr-2"></i>Repositories</a>
+                    <a href="/analytics" class="hover:text-purple-400 transition"><i class="fas fa-chart-line mr-2"></i>Analytics</a>
+                    <a href="/ai-insights" class="hover:text-purple-400 transition"><i class="fas fa-brain mr-2"></i>AI Insights</a>
+                    <a href="/network" class="hover:text-purple-400 transition"><i class="fas fa-project-diagram mr-2"></i>Network</a>
+                    <a href="/compare" class="hover:text-purple-400 transition"><i class="fas fa-balance-scale mr-2"></i>Compare</a>
+                    <a href="/discover" class="text-purple-400"><i class="fas fa-compass mr-2"></i>Discover</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-8 relative z-10">
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold mb-4 flex items-center">
+                <i class="fas fa-compass text-purple-500 mr-4"></i>
+                Discover Trending Developers
+            </h1>
+            <p class="text-gray-400 text-lg">Find talented developers by programming language, location, or expertise</p>
+        </div>
+
+        <div class="glass-card p-6 mb-8">
+            <div class="grid md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Programming Language</label>
+                    <select id="language-filter" class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-500">
+                        <option value="">All Languages</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="Python">Python</option>
+                        <option value="Java">Java</option>
+                        <option value="TypeScript">TypeScript</option>
+                        <option value="C++">C++</option>
+                        <option value="Go">Go</option>
+                        <option value="Rust">Rust</option>
+                        <option value="Ruby">Ruby</option>
+                        <option value="PHP">PHP</option>
+                        <option value="C#">C#</option>
+                        <option value="Swift">Swift</option>
+                        <option value="Kotlin">Kotlin</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Location</label>
+                    <input 
+                        type="text" 
+                        id="location-filter" 
+                        placeholder="e.g., San Francisco, London"
+                        class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-500"
+                    >
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Min Followers</label>
+                    <input 
+                        type="number" 
+                        id="followers-filter" 
+                        value="10"
+                        min="1"
+                        class="w-full px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg focus:outline-none focus:border-purple-500"
+                    >
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">&nbsp;</label>
+                    <button 
+                        onclick="searchDevelopers()" 
+                        class="w-full px-6 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition font-semibold">
+                        <i class="fas fa-search mr-2"></i>Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden text-center py-20">
+            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500"></div>
+            <p class="mt-4 text-xl">Discovering developers...</p>
+        </div>
+
+        <div id="results" class="hidden">
+            <div class="mb-6">
+                <p class="text-gray-400">
+                    Found <span id="results-count" class="text-purple-400 font-bold">0</span> developers
+                    <span id="active-filters" class="ml-2"></span>
+                </p>
+            </div>
+
+            <div id="developers-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+
+            <div id="no-results" class="hidden text-center py-12">
+                <i class="fas fa-users-slash text-6xl text-gray-600 mb-4"></i>
+                <p class="text-gray-400 text-xl">No developers found with these criteria</p>
+                <p class="text-gray-500 mt-2">Try adjusting your filters</p>
+            </div>
+        </div>
+
+        <div id="empty-state" class="text-center py-20">
+            <i class="fas fa-compass text-6xl text-purple-500 mb-6 opacity-50"></i>
+            <p class="text-xl text-gray-400 mb-4">Set your search criteria above to discover developers</p>
+            <p class="text-gray-500">Find talented developers by language, location, or followers</p>
+        </div>
+    </main>
+
+    <script src="/static/js/discover.js"></script>
+</body>
+</html>
