@@ -124,7 +124,7 @@ static/
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/Alqudimi/GitVerseVisualize.git
    cd github-profile-analyzer
    ```
 
